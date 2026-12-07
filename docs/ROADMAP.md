@@ -25,7 +25,7 @@ Status legend: `done` (tested, reviewed, pushed, CI green at that head),
 |---|---|---|---|---|---|
 | R1 | Memory reclamation: non-moving mark-sweep collector (spec `docs/superpowers/specs/2026-11-25-memory-reclamation-design.md`) | F5 | done | a984cbc..e231e8e, pushed at f61099c; CI run 45564871470 green; fresh clone green | `docs/evidence/r1-gc/` (RED suite, collector, ledger ×1/×3/×10 against the oracle) |
 | R2 | Typing gaps met by applications: cross-module array element types, struct values via map-field locals | R1 | done | a8d52b1..e89ce49, pushed at 60b785f; CI run 45573214389 green; fresh clone green | `docs/evidence/r2-typing/` (probe matrix, RED log, probes, ledger ×1/×10 against the oracle) |
-| R3 | Scalability: cached UTF-16 offsets for non-ASCII indexing; a native sort for distinct keys if a lambda-free API fits the reference | R1 | planned | | |
+| R3 | Scalability: linear non-ASCII UTF-16 indexing (offset index cache); ledger merge sort over distinct keys (plan `docs/superpowers/plans/2026-12-07-r3-scalability.md`; a native `sort` builtin is deferred: the reference's needs lambdas) | R1 | in progress | | `docs/evidence/r3-scalability/` |
 
 Historical baseline (supervisor acceptance, 2026-11-25, automation evidence `acceptance-20261125/`; not re-measured here):
 the ledger at 313 141 / 939 355 / 3 131 104 input bytes peaked at 28 404 / 81 620 / 268 416 KiB RSS (never-free).
@@ -134,9 +134,9 @@ See `docs/SUBSET.md`. Updated as features land.
 
 ## Continuity notes
 
-- Status (2026-11-25, run 7): R1 and R2 published (R2 at 60b785f, CI 45573214389 green, fresh remote clone green;
-  `docs/evidence/r2-typing/`). Open: the supervisor's independent final acceptance of R1/R2. R3 (Unicode index
-  cache, sorting) is optional scalability work; its limits are documented in the section above and docs/SUBSET.md.
+- Status (2026-12-07): F0–F5, R1, R2 accepted. R3 in progress (owner renewal 2026-12-07; Claude Code only,
+  no Hermes supervisor): plan `docs/superpowers/plans/2026-12-07-r3-scalability.md`. Ledger:
+  `.superpowers/sdd/2026-12-07-r3-scalability/progress.md`.
 - Local clang 19 is provided in `$SIYOLLVM_CLANG`. `mvn` on this host is a memory-bounded wrapper; run other
   probes through `python3 ~/.hermes/automation/siyollvm/bounded.py -- CMD`.
 - SDD ledgers live in `.superpowers/sdd/<plan>/progress.md` (git-ignored).
