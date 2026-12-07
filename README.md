@@ -17,7 +17,9 @@ command-line tool. The JVM compiler (`siyoc`) is not involved at run time.
 
 What it accepts, how programs behave, and where the behaviour differs from
 `siyoc run` is in **[docs/SUBSET.md](docs/SUBSET.md)**. In short: `int`,
-`long`, `bool` and `string` values, `any` values holding them (boxed, with
+`long`, `float` (Java's `double`: IEEE arithmetic, the reference's NaN
+comparisons, Java's `Double.toString`, `toInt`/`toFloat`/`parseFloat`),
+`bool` and `string` values, `any` values holding them (boxed, with
 checked casts back), `null`, all statement-level control flow,
 functions and recursion, `print`/`println`, string concatenation and
 interpolation, and the string builtins (`len`, `substring`, `indexOf`, … with
@@ -29,7 +31,9 @@ errors (`/ by zero`, a failed cast, `parseLong` of bad input, an index out
 of range, …) are catchable, and an uncaught one prints the JVM's exception
 line and exits with status 1. Multi-file programs: `import "x"`, `import "dir/x"`
 and `import "x" as y` of user modules, plus the native std modules `std/io`
-(file I/O), `std/os` (arguments, exit) and `std/strings`. Everything else is
+(file I/O), `std/os` (arguments, exit), `std/strings` and `std/math`
+(`sqrt`, `floor`, `ceil`, `abs`, `min`, `max`; `pow` is rejected, as the
+reference's fdlibm `StrictMath.pow` cannot be reproduced bit for bit). Everything else is
 rejected with a diagnostic, including code that is never reached (and
 `import java`).
 

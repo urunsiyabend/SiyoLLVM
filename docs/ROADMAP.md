@@ -17,7 +17,7 @@ Status legend: `done` (tested, reviewed, pushed, CI green at that head),
 | F3c | Maps (insertion-ordered) | F3a | done | e8b52be..2018ca3, pushed at 552d5ba | `docs/evidence/f3c-maps/`; CI run 42340020516 green at 552d5ba |
 | F4 | User modules; native `std/io`, `std/os`, `std/strings` | F3a–c | done | edafc1a..b0cce71, pushed at 242c7ac | `docs/evidence/f4-modules/`; CI run 42343930723 green at 242c7ac |
 | F5 | `projects/ledger` application + independent oracles | F4 | done | 134bd0d..9f0ecf3, pushed at c317efb | `docs/evidence/f5-ledger/`; CI run 42346474485 green at c317efb; fresh clone gates green (`docs/evidence/milestone/`) |
-| F6 | `float` (Java `double`): literals, arithmetic, comparison, conversions, `Double.toString`, any/maps/containers, `std/math` exact subset (plan `docs/superpowers/plans/2026-12-07-f6-float.md`) | R3 | in progress | | `docs/evidence/f6-float/` |
+| F6 | `float` (Java `double`): literals, arithmetic, comparison, conversions, `Double.toString`, any/maps/containers, `std/math` exact subset (plan `docs/superpowers/plans/2026-12-07-f6-float.md`) | R3 | in progress (publishing) | 4836e7f..<set at publication> | `docs/evidence/f6-float/` (probe matrix, RED cases); `FloatOptLevelsNativeTest` (-O0/-O1/-O2) |
 | — | sum types + match, lambdas, sets | after F6 | planned | | |
 
 ## Runtime readiness (goal: `docs/RUNTIME_READINESS_GOAL.md`, renewed 2026-11-25)
@@ -88,7 +88,15 @@ after it; F5's status is in the table above.
   - Conservative scanning can retain some garbage that a word merely appears to reference.
   - Collections are stop-the-world pauses.
   - The collector is single-threaded, like the programs it serves.
-- **Not in the subset:** `float`; sum types and `match`; lambdas and closures (so no `sort`, `map`, `filter`,
+- **Floats (F6):** `float` is Java's `double` with the reference's semantics (docs/SUBSET.md, "Floats").
+  Limitations: `std/math.pow` is rejected (the reference's `StrictMath.pow` is fdlibm, not reproducible bit
+  for bit from the C library); float literals are only `digits.digits` (no exponent, `.5`, suffix or hex form;
+  `parseFloat` takes those), as in the reference; widening from int/long is uneven, as in the reference
+  (declarations, local-function arguments, returns, fields, elements and compound assignment widen; a plain
+  assignment after declaration and arguments to another module's functions, `std/math` included, do not);
+  there is no long → float or float → long builtin; a null `any` read as a float gives an NPE without the
+  JVM's helpful `because …` text.
+- **Not in the subset:** sum types and `match`; lambdas and closures (so no `sort`, `map`, `filter`,
   `reduce`, `forEach`; the ledger hand-writes a merge sort); sets; interfaces, actors, generic functions,
   `scope`/`spawn`/`send`; `import java` and every other Java interop; most of the std library beyond `std/io`,
   `std/os` and `std/strings` (docs/SUBSET.md, "Rejected").
@@ -144,8 +152,9 @@ See `docs/SUBSET.md`. Updated as features land.
 
 ## Continuity notes
 
-- Status (2026-12-07): F6 Tasks 1–2 reviewed locally (4836e7f RED; cfa2469..682f8f3 core float), not pushed.
-  Next: F6 Task 3 (conversions, std/math, -O0/-O2, docs). Ledger `.superpowers/sdd/2026-12-07-f6-float/progress.md`.
+- Status (2026-12-07): F6 Tasks 1–3 done locally (4836e7f RED; cfa2469..682f8f3 core float; Task 3
+  conversions, std/math, exact float `%`, -O0/-O2 test, docs), not pushed. Next: F6 final review, gates,
+  fresh clone, push, CI. Ledger `.superpowers/sdd/2026-12-07-f6-float/progress.md`.
 - Local clang 19 is provided in `$SIYOLLVM_CLANG`. `mvn` on this host is a memory-bounded wrapper; run other
   probes through `python3 ~/.hermes/automation/siyollvm/bounded.py -- CMD`.
 - SDD ledgers live in `.superpowers/sdd/<plan>/progress.md` (git-ignored).

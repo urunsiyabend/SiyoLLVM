@@ -16,28 +16,28 @@ byte.
 
 | Area | Accepted |
 |---|---|
-| Types | `int` (32-bit), `long` (64-bit), `bool`, `string`, arrays of these (`int[]`, `Array<string>`, `any[]`, and nested arrays written as unannotated literals such as `[[1, 2], [3]]`), structs, maps (`Map<K, V>`, `map`), `any` (`object`) holding one of those or null |
-| Literals | int, long (`5L`, or an int literal too large for `int`), `true`/`false`, strings (escapes `\n \t \r \\ \" \0 \$ \{ \}`, triple-quoted strings), `null` |
+| Types | `int` (32-bit), `long` (64-bit), `float` (Java's `double`, IEEE binary64; see [Floats](#floats)), `bool`, `string`, arrays of these (`int[]`, `Array<string>`, `any[]`, and nested arrays written as unannotated literals such as `[[1, 2], [3]]`), structs, maps (`Map<K, V>`, `map`), `any` (`object`) holding one of those or null |
+| Literals | int, long (`5L`, or an int literal too large for `int`), float (`digits.digits` only, e.g. `1.5`, `0.1`, `00012.50`: the value is Java's `Double.parseDouble` of the text, so an overlong literal is silently `Infinity` or `0.0`; `-0.0` is unary minus on `0.0`), `true`/`false`, strings (escapes `\n \t \r \\ \" \0 \$ \{ \}`, triple-quoted strings), `null` |
 | Variables | `mut`/`imut` locals and parameters; file-level globals |
-| Arithmetic | `+ - * / %` on int and long, and on an int mixed with a long (the int widens) |
+| Arithmetic | `+ - * / %` on int, long and float, and mixed (the narrower operand widens: int < long < float; I2D is exact, L2D rounds to nearest). On floats: `/ 0.0` and `/ 0` give `Infinity`/`-Infinity`/`NaN` and never throw; `%` is C's `fmod` (Java's DREM: sign of the dividend; `x % 0.0` is `NaN`) |
 | Bitwise | `& \| ^ << >>` and unary `~` on int; `& \| ^` on bool |
-| Comparison | `== != < <= > >=` on int/long (mixed allowed); `== !=` on bool; `== != < <= > >=` on string (ordering is Java's `compareTo`, over UTF-16 code units) |
+| Comparison | `== != < <= > >=` on int/long/float (mixed allowed; with a NaN operand `==`, `<`, `<=` are false and `!=`, `>`, `>=` are true, as the reference's DCMPG makes them; `0.0 == -0.0`); `== !=` on bool; `== != < <= > >=` on string (ordering is Java's `compareTo`, over UTF-16 code units) |
 | Logic | `&&`, `\|\|` (short-circuit), `!` |
-| Strings | `+` joining a string with an int, long, bool or string (either side, so `1 + 2 + "x"` is `3x`); interpolation `"$x"`, `"${e}"`; `s += v`; `toString(x)` on every accepted type; `s[i]` (Java's `charAt`, as a one-unit string) |
-| Unary | `+`, `-` on int |
+| Strings | `+` joining a string with an int, long, float (Java's `Double.toString`), bool or string (either side, so `1 + 2 + "x"` is `3x`); interpolation `"$x"`, `"${e}"`; `s += v`; `toString(x)` on every accepted type; `s[i]` (Java's `charAt`, as a one-unit string) |
+| Unary | `+`, `-` on int and float (`-0.0` is negative zero) |
 | Assignment | `=`, `+= -= *= /=` |
 | Control flow | `if`/`else` statements, `while`, `do … while`, `for` (three-part form), `for x in …` over an array (including `range(a, b)` and `split(s, d)`), a string (its UTF-16 units) or a map (its keys), `break`, `continue`, `return` |
-| Exceptions | `throw v` of any accepted value (an int, long or bool is boxed); `error(msg)`, which throws its argument; `try { … } catch e { … }` statements, nested anywhere (in loops, in other try and catch bodies), with `break`, `continue` and `return` inside both bodies; the catch variable untyped (`any`) or typed `catch e: int` / `long` / `bool` / `string` / `any` (a checked cast, as for an `any` read); `try` expressions (`imut v = try { parseLong(s) } catch e { 0L - 1L }`) as a statement, a declaration's or assignment's value, a condition, a returned or thrown value, or the first argument of a function or `toString` (also nested: `imut s = f(g(try { … } catch e { … }))`) |
+| Exceptions | `throw v` of any accepted value (an int, long or bool is boxed); `error(msg)`, which throws its argument; `try { … } catch e { … }` statements, nested anywhere (in loops, in other try and catch bodies), with `break`, `continue` and `return` inside both bodies; the catch variable untyped (`any`) or typed `catch e: int` / `long` / `float` / `bool` / `string` / `any` (a checked cast, as for an `any` read); `try` expressions (`imut v = try { parseLong(s) } catch e { 0L - 1L }`) as a statement, a declaration's or assignment's value, a condition, a returned or thrown value, or the first argument of a function or `toString` (also nested: `imut s = f(g(try { … } catch e { … }))`) |
 | Arrays | literals (`[1, 2]`, `["a"]`, `[[1], [2]]`; an empty literal `[]` typed by its declaration, `mut xs: int[] = []`); as variables, globals, parameters, return values, elements of other arrays, `any` values, thrown values, catch variables (`catch e: int[]`) and `try` expression values; `xs[i]` (also on an `any` holding an array, as the JVM backend's checkcast to `List`), `xs[i] = v` and `xs[i] += v`; `len(xs)`, `push(xs, v)`, `pop(xs)`, `removeAt(xs, i)` and their method forms (`xs.push(v)`); printing, `toString`, interpolation (`"$xs"`), `+` with a string when the array is held in an `any`; `==`/`!=` between an `any` holding an array and any value (`List.equals`); `range(a, b)` and `split(s, d)`, which make new arrays; `for x in xs` (the binder's desugaring into `len` and indexing) |
 | Structs | `struct` declarations; literals (`Point { y: 2, x: 1 }`, fields in any order, some left out); field reads `p.x` (also nested, `b.p.x`, and on array elements, `ps[0].x`), writes `p.x = v` and compound writes `p.x += v`; struct values as variables, globals, parameters, return values, array elements, fields of other structs, `any` values, thrown values and catch variables (`catch e: Point`); printing, `toString`, interpolation; `==`/`!=` against `null` or an `any` (between two values of struct type it is a bind error on the reference, `Binary operator '==' is not defined for types <class codeanalysis.SiyoStruct> and <class codeanalysis.SiyoStruct>`, and so here too; hold one in an `any` to compare); fields of the types above; `typeName(x)`; a field write used as a value (`println(p.x = 5)` prints 5) |
 | Maps | literals `{"a": 1, 2: true}` with keys and values of every accepted type, `{}` typed by its declaration (`mut m: Map<string, int> = {}`), and `map()`; as variables, globals, parameters, return values, array elements, struct fields, map values (`Map<string, Map<string, int>>`), `any` values (read back with a checked cast to `codeanalysis.SiyoMap`) and thrown values; `m[k]` (null for a missing key), `m[k] = v`, `m[k] += v`; the methods `m.get(k)`, `m.set(k, v)`, `m.has(k)`, `m.remove(k)`, `m.size()`, `m.keys()`; `len(m)`; `for k in m` (over a snapshot of the keys, `$mapKeys`); printing, `toString`, interpolation; `==`/`!=` between an `any` and a map (identity, as `SiyoMap` does not override `equals`; between two values of map type it is a bind error on the reference); `typeName(m)` is `""`. A read through a map whose value type is not declared (`imut m = {"a": [1]}`) is an `any`, so `push(m["a"], 2)` is rejected as for any other `any` (and `m["a"] + 1` unboxes it, see the `any` row); declare the map's type (`Map<string, int[]>`). A map held in a local whose type is inferred from a struct field (`imut accounts = book.accounts`, where `accounts: Map<string, Account>` is a field of `Book`) has `any` values: a struct read from it is an `any` to the binder even when declared (`imut a: Account = accounts[k]`), so are its fields. Field reads, writes and arithmetic on them (`a.count += 1`, `a.net = a.net + amt`, `a.count > 1`) work through the checks of the `any` row, and writes are seen through the map; a method call on it (`a.show()`) is rejected, as the reference fails at run time with `java.lang.RuntimeException: No matching method: codeanalysis.SiyoObject.show with 0 args`. Workarounds for a method call, and for an operator between two such fields (`a.credits + a.debits`, both `any`: a bind error on the reference, see Rejected): declare the local's type (`imut accounts: Map<string, Account> = book.accounts`), read through the field (`book.accounts[k]`), or pass the struct to a function with an `a: Account` parameter, whose field reads and writes are typed (the struct is shared, so writes are seen through the map) |
 | `impl` methods | `impl Point { … }` blocks: instance methods (first parameter `self`) called as `p.m(a)` (also on array elements, `ps[0].m()`, and on call results, `Point.new(1, 2).m()`), static methods called as `Point.new(1, 2)`; each is a function named `Point.m` taking `self` first, with the parameter and return types above; methods calling each other on `self`, recursion, throwing to the caller. Method calls work only where the binder can tell which struct the receiver is: a variable initialised from a call or a literal, a field, an array element, a for-in variable or a catch variable (`catch e: Point`). Where it cannot (`mut q: Point = null` then `q = mk()`, or `mut q: Point = a` with `a: any`) the call binds as Java dynamic dispatch and is rejected with `method calls on a struct whose type the binder cannot tell are not supported` |
 | Enums | `enum Color { Red, Green = 5, Blue }`: each member is an `int` constant (`Color.Red` is 0; a member without a value is the previous one plus 1, so `Blue` is 6; negative values allowed), usable wherever an int is: comparisons, conditions, arithmetic, arrays, struct fields, `any` values. An enum's name is not a type on the reference (`c: Color` is a bind error, `Type 'Color' does not exist`), nor is it a value (`Color` alone: `Name 'Color' does not exist`); `typeName(Color.Red)` is `""` |
-| `any` | declared as a variable, parameter or return type; an int, long, bool, string or null stored into it by declaration (`mut a: any = 5`) or argument, and a string or null also by assignment or `return`; read back into an `int`, `long`, `bool` or `string` variable, parameter or return value with a checked cast; printed, `toString`, joined with `+` to a string; `==`/`!=` against any value (Java's `Objects.equals`). At the use sites below an `any` gets the check the JVM backend makes there: an operand of `+ - * / %` or `< <= > >=` beside an `int` (either side, also `n += a` on an int variable) is unboxed as `Integer` (a `Long` or `String` raises ClassCastException), beside a `long` through `SiyoRuntime.unboxLong`, which also takes an `Integer`; a string parameter of `parseInt`, `contains`, `indexOf`, `startsWith`, `endsWith`, `replace`, `substring`, `trim`, `toUpper`, `toLower`, `ord` and `split` is cast to `String` (`parseInt(null)` is 0); `len(a)` is `SiyoRuntime.lengthOf` (0 for null; a string's, array's, map's or struct's size; `codeanalysis.SiyoThrow: len is not defined for Integer` for an int, `Long`, `Boolean`); `for x in a` walks a map's keys, an array's elements, nothing for null (anything else fails as `len` or as the checkcast to `List`). This covers fields of a struct read from an `any` (`imut p: Point = a` then `p.x + 1`, `p.x += 1`) and elements of an `any` array (`xs[1] + 1`) |
+| `any` | declared as a variable, parameter or return type; an int, long, float, bool, string or null stored into it by declaration (`mut a: any = 5`) or argument, and a string or null also by assignment or `return`; read back into an `int`, `long`, `bool` or `string` variable, parameter or return value with a checked cast, into a `float` through `Number.doubleValue()` (a boxed int or long converts; anything else is a `ClassCastException` to `java.lang.Number`); printed, `toString`, joined with `+` to a string; `==`/`!=` against any value (Java's `Objects.equals`). At the use sites below an `any` gets the check the JVM backend makes there: an operand of `+ - * / %` or `< <= > >=` beside an `int` (either side, also `n += a` on an int variable) is unboxed as `Integer` (a `Long` or `String` raises ClassCastException), beside a `long` through `SiyoRuntime.unboxLong`, which also takes an `Integer`; a string parameter of `parseInt`, `contains`, `indexOf`, `startsWith`, `endsWith`, `replace`, `substring`, `trim`, `toUpper`, `toLower`, `ord` and `split` is cast to `String` (`parseInt(null)` is 0); `len(a)` is `SiyoRuntime.lengthOf` (0 for null; a string's, array's, map's or struct's size; `codeanalysis.SiyoThrow: len is not defined for Integer` for an int, `Long`, `Boolean`); `for x in a` walks a map's keys, an array's elements, nothing for null (anything else fails as `len` or as the checkcast to `List`). This covers fields of a struct read from an `any` (`imut p: Point = a` then `p.x + 1`, `p.x += 1`) and elements of an `any` array (`xs[1] + 1`) |
 | Functions | top-level and nested (non-capturing) functions taking and returning the types above; recursion, mutual recursion, any declaration order |
-| Builtins | `print(x)`, `println(x)`, `toString(x)` for every accepted type (`any`, arrays, structs and maps included); `typeName(x)`; `len`, `push`, `pop`, `removeAt` on arrays; `len` and `map()` for maps; `len` of an `any`; `range(a, b)`; on strings `len`, `s[i]`, `split`, `substring`, `contains`, `indexOf`, `startsWith`, `endsWith`, `replace`, `trim`, `toUpper`, `toLower`, `ord`, and `chr(int)`; `parseInt`, `parseLong`, `toInt(string)`, `toInt(long)`, `toLong(int)` |
+| Builtins | `print(x)`, `println(x)`, `toString(x)` for every accepted type (`any`, arrays, structs and maps included); `typeName(x)`; `len`, `push`, `pop`, `removeAt` on arrays; `len` and `map()` for maps; `len` of an `any`; `range(a, b)`; on strings `len`, `s[i]`, `split`, `substring`, `contains`, `indexOf`, `startsWith`, `endsWith`, `replace`, `trim`, `toUpper`, `toLower`, `ord`, and `chr(int)`; `parseInt`, `parseLong`, `parseFloat`, `toInt(string)`, `toInt(long)`, `toInt(float)`, `toLong(int)`, `toFloat(int)`, `toDouble(int)` (see [Floats](#floats)) |
 | Modules | `import "x"`, `import "lib/x"`, `import "x" as y` of user modules, resolved by the binder exactly as `siyoc` resolves them, from the main file's directory: `x.siyo` beside the importing file, then `x/index.siyo`, `x/x.siyo`, then the working directory. Each module's functions (`x.f()`, or `y.f()` under an alias), globals (`x.n`, read and written), structs, enums and `impl` methods (by their bare names, `Point.new(1, 2)`) are usable by the importer. A module imported several times, by several files or under several names, is one module with one set of globals. Two modules may declare functions and globals of the same name; each call reaches its own module's function. Code in a module is checked against the subset like the main file's, and diagnostics in it name it relative to the main file's directory (`lib/util.siyo(3, 11): …`); a missing module is the binder's diagnostic at the importing `import`. Limitation: an array returned from another module's function has `any` elements (the qualified symbol keeps the return type but not the element type), which the use-site checks of the `any` row cover (`parseInt(f[1])`, `len(f[3])`, `toUpper(f[0])`), but `f[0] < s` fails verification on the reference and is rejected; workaround: `imut s: string = f[1]`. A module that fails to bind is reported first (`lib.siyo(3, 12): Name 'undefinedName' does not exist`); its importers then also report its names as missing (`Type 'Box' does not exist`, `Name 'lib' does not exist`). Those follow from the first error and go away with it |
-| Standard library | `import "std/io"`, `"std/os"`, `"std/strings"` (aliases too), SiyoLLVM's own modules with SiyoCompiler 0.9.0's public signatures (see [Standard library](#standard-library)): `io.readFile`, `readLines`, `writeFile`, `appendFile`, `exists`, `isFile`, `isDir`, `listDir`, `mkdir`, `delete`, `eprintln`; `os.args`, `env`, `exit`, `cwd`; `strings.join`, `repeat`, `padLeft`, `padRight`, `trimStart`, `trimEnd`, `lastIndexOf`, `chars`, `lines`, `isInt` |
+| Standard library | `import "std/io"`, `"std/os"`, `"std/strings"`, `"std/math"` (aliases too), SiyoLLVM's own modules with SiyoCompiler 0.9.0's public signatures (see [Standard library](#standard-library)): `io.readFile`, `readLines`, `writeFile`, `appendFile`, `exists`, `isFile`, `isDir`, `listDir`, `mkdir`, `delete`, `eprintln`; `os.args`, `env`, `exit`, `cwd`; `strings.join`, `repeat`, `padLeft`, `padRight`, `trimStart`, `trimEnd`, `lastIndexOf`, `chars`, `lines`, `isInt`; `math.sqrt`, `floor`, `ceil`, `abs`, `min`, `max` (not `pow`) |
 | Entry | each imported module, dependencies first (the binder's registry order, as the JVM's class initialisation runs them), has its file-level globals initialised and then its own `init()` run; then the main file's globals are initialised in source order, then its `init()` runs, then `main()`; `init` and `main` optional, with no parameters and no return value. An exception escaping a module's globals or `init()` ends the program before `main` with `java.lang.ExceptionInInitializerError` and exit status 1, as the JVM's failed class initialiser does |
 
 ## Rejected
@@ -46,7 +46,6 @@ Each produces `file(line, col): [llvm] <construct> is/are not supported by SiyoL
 and exit status 1, with no output file. This holds anywhere in the file:
 in functions that are never called, and in code after a `return`.
 
-`float` values (also as an operand of `+` on strings or in `"$x"`);
 sets (`#{…}`, `set()`, `for … in` over a set); the `SiyoMap` methods other than
 `get`, `set`, `has`, `remove`, `size` and `keys` (`values`, `increment`,
 `getInt`, `getLong`, `getStr`, `getBool`: `map method <name>() is not
@@ -57,7 +56,7 @@ and `removeAt` through an `any` value (`push(a[0], 1)` where `a` is
 that error); `sort`, `map`, `filter`, `reduce` and `forEach` (they take
 lambdas); `for … in` over a set or a channel; sum types,
 interfaces (so `impl Named for Point` is a bind error, `Type 'Named' does not exist`), actors (even when declared but unused);
-fields of a type outside the subset (`float`, sets, …); `match` and `if` expressions; lambdas, closures and nested
+fields of a type outside the subset (sets, …); `match` and `if` expressions; lambdas, closures and nested
 functions that capture locals; generic functions; a `try` expression
 anywhere else, or one whose body ends in a call with no value
 (`try { println(x) } catch e { … }`; the reference fails to compile it).
@@ -68,7 +67,7 @@ string builtin's argument after the first, an argument after a function's
 first. Some other positions work on the reference: a left operand, the
 right operand of `&&`/`||`, a string builtin's first argument and
 `error()`'s argument. SiyoLLVM rejects those too, for now. Also rejected:
-a catch variable of a type outside the subset; casts; `import java` (in the main file before binding; in a module, its Java calls are rejected); the std functions SiyoLLVM does not implement (`io.walk`, `io.readBytes`, `io.writeBytes`, `io.copyFile`, `strings.builder`: `[llvm] std/io.walk() is not supported by SiyoLLVM`) and the other std modules (`std/math`, `std/json`, …: `Module 'std/math' not found`); a module that imports its importer (the binder's circular import diagnostic); two different files that `siyoc` would give the same JVM class name, which it derives from the import string (`import "util"` reaching both `util.siyo` and `lib/util.siyo`: `[llvm] two modules named Util (util.siyo, lib/util.siyo) are not supported by SiyoLLVM`), and one file imported under two class names (`"lib/util"` and, from `lib/`, `"util"`); an import the binder gave up on without a diagnostic (a directory named `x.siyo`: `[llvm] module 'x' could not be compiled (x.siyo)`); in a module, the type declarations rejected in the main file (sum types, interfaces, actors), reported against the module's file; scope/spawn/send; `len` of anything but
+a catch variable of a type outside the subset; casts; `import java` (in the main file before binding; in a module, its Java calls are rejected); the std functions SiyoLLVM does not implement (`io.walk`, `io.readBytes`, `io.writeBytes`, `io.copyFile`, `strings.builder`, `math.pow`: `[llvm] std/io.walk() is not supported by SiyoLLVM`) and the other std modules (`std/json`, `std/time`, …: `Module 'std/json' not found`); a module that imports its importer (the binder's circular import diagnostic); two different files that `siyoc` would give the same JVM class name, which it derives from the import string (`import "util"` reaching both `util.siyo` and `lib/util.siyo`: `[llvm] two modules named Util (util.siyo, lib/util.siyo) are not supported by SiyoLLVM`), and one file imported under two class names (`"lib/util"` and, from `lib/`, `"util"`); an import the binder gave up on without a diagnostic (a directory named `x.siyo`: `[llvm] module 'x' could not be compiled (x.siyo)`); in a module, the type declarations rejected in the main file (sum types, interfaces, actors), reported against the module's file; scope/spawn/send; `len` of anything but
 a string, an array, a map or an `any`; every builtin not listed above;
 `main`/`init` with parameters or a return value. A `try` expression is
 rejected as an array element, an index, an assigned element or a pushed
@@ -81,7 +80,7 @@ and string`); `a += 1` on an `any` variable, and generally assigning an int,
 long or bool to an `any` variable after its declaration or returning one from
 a function returning `any` (`VerifyError`; `assignments of int to any`);
 `parseLong(a)` (pushed unchecked, `VerifyError`) and `toInt(a)` (bound as
-`toInt(float)`); a method call on a struct read from an `any` (`p.sum()`,
+`toInt(float)`, `VerifyError`; `arguments of type any to toInt()`); a method call on a struct read from an `any` (`p.sum()`,
 `a.show()`: `No matching method: codeanalysis.SiyoObject.sum with 0 args` at
 run time). `a op b` with both operands `any` (`p.x * p.y`), `a.x` directly on
 an `any` and `a["k"]` are bind errors on the reference and here (`Binary
@@ -91,7 +90,24 @@ java.lang.Object>`, `Type <class java.lang.Object> does not have members`,
 Uses not established on the reference are rejected too: an `any` with a
 bitwise or shift operator, `&&`/`||`, `!`, as a condition (`if a`), or as an
 int or long argument of a builtin (`substring(s, a, 2)`, `chr(a)`,
-`toLong(a)`).
+`toLong(a)`, `toFloat(a)`, `toDouble(a)`).
+
+Float constructs the reference runs oddly stay rejected: assigning a float to
+an `any` variable after its declaration or returning one from a function
+returning `any` (`VerifyError` on the reference; `assignments of float to
+any`, `returning float from a function returning any`); `push(xs, 1.5)` onto
+an array not known to hold floats or `any` values (the reference puts a
+`Double` into an `int[]` unchecked; `push() of a float onto an array not
+known to hold floats or any values`); `toInt(a)` of an `any` (above);
+`math.pow` (below). The forms the reference does not parse or bind are its
+errors here too: `1e3`, `.5`, `1.`, `1.0f`, `0x1p3`, `1_000.5` (parse
+errors), `1.5L`, `%=`, a float in a bitwise operator or as a condition,
+assigning an int to a float variable or global after its declaration
+(`Cannot convert type <class java.lang.Integer> to <class
+java.lang.Double>`), and an int argument to a float parameter of a module
+function, `std/math` included (`math.sqrt(2)`: `Parameter 'n' expects type
+<class java.lang.Double> but was given …`; write `math.sqrt(2.0)` or
+`toFloat(2)`).
 
 ## Runtime behaviour
 
@@ -338,6 +354,7 @@ int or long argument of a builtin (`substring(s, a, 2)`, `chr(a)`,
   `Cannot parse null string`). Both accept an optional `+`/`-` and the
   Unicode decimal digits of the BMP that Java 21 accepts (`"٣٤"` is 34).
 - `toInt(long)` keeps the low 32 bits; `toLong(int)` widens.
+- Floats: see [Floats](#floats).
 - `toUpper`/`toLower` map each code point with glibc's `towupper`/`towlower`
   in the `C.UTF-8` locale (whatever the program's locale), plus Java's
   `ß` → `SS` (toUpper) and `İ` → `i̇` (toLower). ASCII letters, lone
@@ -352,9 +369,63 @@ int or long argument of a builtin (`substring(s, a, 2)`, `chr(a)`,
 - A null string (a global read before its initialiser) passed to a string
   builtin or ordered with `<` etc. raises `java.lang.NullPointerException`.
 
+## Floats
+
+`float` is Java's `double` (IEEE 754 binary64), with the reference's
+semantics; every case under `src/test/resources/native/float_*` and
+`modules/modules_float` is checked against it byte for byte, also built at
+`-O0` and `-O2` (`FloatOptLevelsNativeTest`) and under the collector's stress
+mode. The probe matrix is `docs/evidence/f6-float/probe-matrix.md`.
+
+- **Arithmetic** is plain IEEE (`fadd`/`fsub`/`fmul`/`fdiv`, no fast-math
+  flags, so nothing is contracted or reassociated); `%` is an exact `fmod` in
+  the runtime (the result has the dividend's sign; `x % 0.0`, `inf % y` are
+  `NaN`; `x % inf` is `x`). Division never throws.
+- **Widening** follows the reference, which is uneven: an int or long widens
+  to float in a mixed operation or comparison, in a declaration
+  (`mut f: float = 3`, `= 3L`), an argument of a function of the same file,
+  a `return`, a struct literal or field write, an element write, `push` and
+  compound assignment (`f += 1`); but a plain assignment of an int to a float
+  variable or global after its declaration, and an int argument to another
+  module's float parameter, are bind errors.
+- **Comparison** is the reference's DCMPG: with a NaN operand `>` and `>=` are
+  true (as `!=`), `==`, `<`, `<=` false; `0.0 == -0.0`.
+- **Printing** (`println`, `toString`, `+` with a string, interpolation) is
+  Java 21's `Double.toString`: the shortest decimal that rounds back,
+  `1.0E7`/`1.0E-5` style outside `[10^-3, 10^7)`, `NaN`, `Infinity`,
+  `-Infinity`, `-0.0` (checked over 6321 generated values, and 2 million
+  random ones during development). `typeName` of a float is `""`, as on the
+  reference.
+- **Conversions:** `toInt(f)` is Java's `(int)` cast (D2I): toward zero, `NaN`
+  is 0, beyond the int range (and ±`Infinity`) saturates to
+  `2147483647`/`-2147483648`. `toFloat(i)` and `toDouble(i)` take an int
+  (I2D, exact); there is no long → float builtin (`toFloat(5L)` is a bind
+  error on the reference; declare `imut d: float = l`) and no float → long
+  one. `parseFloat(s)` is `Double.parseDouble` after Java's `trim` (every
+  char up to U+0020), with `0.0` for anything Java rejects: it accepts signs,
+  exponents, `.5`, `5.`, a `d`/`f`/`D`/`F` suffix, hex with a `p` exponent,
+  `Infinity` and `NaN`, and rejects `inf`, `nan`, `0x10`, `1_000`, `1,5`;
+  results are correctly rounded. `parseFloat(null)` raises
+  `java.lang.NullPointerException: Cannot invoke "String.trim()" because "in"
+  is null`, unlike `parseInt(null)` (0).
+- **`any`, maps and exceptions:** a float in an `any` is a boxed `Double`.
+  `==` on `any` values and map keys use `Double.equals`: `NaN` equals `NaN`
+  (every NaN is one key), `0.0` and `-0.0` differ, a `Double` never equals an
+  `Integer` or `Long` of the same value (`1`, `1L` and `1.0` are three keys).
+  Reading an `any` as a float goes through `Number.doubleValue()`, so a boxed
+  int or long converts (also for `catch e: float`, and for a float parameter
+  given an `any`); a missing map value or unset struct field read as a float
+  raises `NullPointerException` naming `Number.doubleValue()`, as on the
+  reference. `any + 1.5` unboxes the `any` as a number; a boxed float beside
+  an int or long raises `ClassCastException` (`Double` to `Integer`/`Long`).
+  `throw 1.5` and uncaught `codeanalysis.SiyoThrow: 1.5` as on the reference.
+- **Arrays and structs:** `float[]`, nested float arrays, `Map<K, float>`,
+  `Map<float, V>` and float struct fields, globals and module members work as
+  for the other value types.
+
 ## Standard library
 
-SiyoLLVM ships `std/io.siyo`, `std/os.siyo` and `std/strings.siyo`
+SiyoLLVM ships `std/io.siyo`, `std/os.siyo`, `std/math.siyo` and `std/strings.siyo`
 (`src/main/resources/std/`) in its jar, where the binder's classpath lookup
 finds them as `classpath:std/<name>.siyo`. They have the public signatures of
 SiyoCompiler 0.9.0's std modules, but SiyoLLVM's own bodies:
@@ -366,10 +437,12 @@ SiyoCompiler 0.9.0's std modules, but SiyoLLVM's own bodies:
   string `+` in place of `StringBuilder`; they must be checked again when the
   reference is updated, as must `Frontend`'s copy of siyoc's
   `moduleClassName`.
-- In `std/io` and `std/os` every body is a stub. A call to one is a call into
-  the C runtime (`siyo_rt_io_*`, `siyo_rt_os_*`), chosen by the module's
-  identity, the function's name and its arity (`siyollvm.ir.Intrinsics`); a
-  stub with no native implementation is rejected at compile time.
+- In `std/io`, `std/os` and `std/math` every body is a stub. A call to one is
+  a call into the C runtime (`siyo_rt_io_*`, `siyo_rt_os_*`,
+  `siyo_rt_math_*`) or an LLVM intrinsic (`llvm.sqrt.f64`), chosen by the
+  module's identity, the function's name and its arity
+  (`siyollvm.ir.Intrinsics`); a stub with no native implementation is
+  rejected at compile time.
 
 **Which file is the standard module.** `siyoc` resolves `import "std/io"`
 beside the importing file first (`std/io.siyo` there), then in "dev mode" at
@@ -412,6 +485,26 @@ means running SiyoLLVM from a directory holding another project's
   `.`/`..` are omitted; a missing path, a file or an unreadable directory
   gives `[]`.
 
+**std/math** has the reference's signatures, which are int-only for `abs`,
+`min` and `max` (`math.abs(-2.5)` and `math.abs(-3L)` are bind errors there
+and here) and float-only for the rest (`math.sqrt(2)` is a bind error: module
+functions do not widen arguments):
+
+- `sqrt(n: float) -> float` is IEEE square root, correctly rounded like
+  `StrictMath.sqrt` (`sqrt(-1.0)` is `NaN`, `sqrt(-0.0)` is `-0.0`).
+- `floor(n: float) -> int` and `ceil(n: float) -> int` are the reference's
+  `toInt(StrictMath.floor(n))`: the int, with `NaN` giving 0 and values
+  beyond the int range (±`Infinity` too) saturating.
+- `abs(n: int)`, `min(a: int, b: int)`, `max(a: int, b: int)` return int;
+  `abs(-2147483648)` is `-2147483648`, as `Math.abs`.
+- `pow` is **rejected** (`[llvm] std/math.pow() is not supported by
+  SiyoLLVM`): the reference's `StrictMath.pow` is fdlibm's algorithm, whose
+  results the C library's `pow` does not reproduce bit for bit, and SiyoLLVM
+  does not give a different answer to the same program. The reference's
+  `std/math` has no other members (`math.PI` is a bind error there and here).
+
+None of these, nor float `%`, calls libm, which SiyoLLVM does not link.
+
 **std/os:** `args()` is the program's arguments (after the executable),
 `env(name)` the variable or `""` when unset (`NullPointerException` for a null
 name), `cwd()` the working directory, `exit(code)` flushes stdout and stderr
@@ -449,6 +542,8 @@ contents are always UTF-8.
 | `strerror` text in I/O exception messages | the JVM's (localised by the locale's `LC_MESSAGES`) | the C library's in the C locale (English) |
 | `io.mkdir` of a path through `..` | `File.mkdirs` makes the canonical path's parents | makes the parents along the path as written |
 | `toLower` of `Σ` ending a word | final `ς` | `σ` |
+| A null `any` (other than the literal `null`) or null array element read as a `float` | `java.lang.NullPointerException: Cannot invoke "java.lang.Number.doubleValue()" because "<local0>" is null` (the helpful message names where the null came from: `"<local0>"`, `the return value of "java.util.List.get(int)"` for an element, …) | `java.lang.NullPointerException: Cannot invoke "java.lang.Number.doubleValue()"`, without the `because …` part (a missing map value or unset struct field gives the reference's full message) |
+| `math.pow` | `StrictMath.pow` (fdlibm) | rejected at compile time |
 | `toUpper`/`toLower` of characters added after Unicode 15.0 | unchanged (Java 21 knows Unicode 15.0) | mapped by glibc's newer tables (glibc 2.43 measured) |
 
 **Case mapping, measured.** Every code point was mapped singly by Java 21
@@ -477,7 +572,9 @@ none of these characters.
 
 Linux with glibc, tested on x86_64 only (aarch64 is intended but untested). The IR declares only functions of the
 SiyoLLVM C runtime (`siyo_rt_*`), which clang compiles from C11 source shipped
-in the jar and links with the program; the runtime uses libc (including
-pthreads) only. The IR leaves the target triple to clang. clang 15 or newer is required
+in the jar and links with the program, and the LLVM intrinsics `llvm.sqrt.f64`
+and `llvm.fptosi.sat.i32.f64`, which clang lowers to instructions (no library
+call; tested at `-O0`, `-O1` and `-O2`). The runtime uses libc (including
+pthreads) only; libm is not linked. The IR leaves the target triple to clang. clang 15 or newer is required
 (opaque pointers) but only clang 19 is tested (CI ubuntu-24.04 and local 19.1.7); clang 15–18 are intended
 but untested.
