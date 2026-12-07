@@ -1,0 +1,23 @@
+k=1000 new exit=3 wall=0:00.01 rss_kb=7992 siyo-rt: collections=3 heap_peak_kb=4677 rss_peak_kb=7992 index_scan_units=3681291
+k=1000 old exit=3 wall=0:00.02 rss_kb=7880 siyo-rt: collections=3 heap_peak_kb=4677 rss_peak_kb=7880 index_scan_units=3681291
+k=1000 oracle exit=3 wall=0:00.02 rss_kb=15892 
+k=1000 new-vs-oracle {"exit": [3, 3], "stdout_equal": true, "stderr_equal": true, "report_equal": true, "stats": "siyo-rt: collections=3 heap_peak_kb=4677 rss_peak_kb=7992 index_scan_units=3681291", "match": true}
+k=1000 old-vs-oracle {"exit": [3, 3], "stdout_equal": true, "stderr_equal": true, "report_equal": true, "stats": "siyo-rt: collections=3 heap_peak_kb=4677 rss_peak_kb=7880 index_scan_units=3681291", "match": true}
+k=5000 new exit=3 wall=0:00.06 rss_kb=12416 siyo-rt: collections=16 heap_peak_kb=7902 rss_peak_kb=12416 index_scan_units=18861595
+k=5000 old exit=3 wall=0:00.22 rss_kb=12272 siyo-rt: collections=16 heap_peak_kb=7677 rss_peak_kb=12272 index_scan_units=18861595
+k=5000 oracle exit=3 wall=0:00.07 rss_kb=25048 
+k=5000 new-vs-oracle {"exit": [3, 3], "stdout_equal": true, "stderr_equal": true, "report_equal": true, "stats": "siyo-rt: collections=16 heap_peak_kb=7902 rss_peak_kb=12416 index_scan_units=18861595", "match": true}
+k=5000 old-vs-oracle {"exit": [3, 3], "stdout_equal": true, "stderr_equal": true, "report_equal": true, "stats": "siyo-rt: collections=16 heap_peak_kb=7677 rss_peak_kb=12272 index_scan_units=18861595", "match": true}
+k=20000 new exit=3 wall=0:00.37 rss_kb=32576 siyo-rt: collections=31 heap_peak_kb=25051 rss_peak_kb=32576 index_scan_units=77090209
+k=20000 old exit=3 wall=0:04.07 rss_kb=32484 siyo-rt: collections=31 heap_peak_kb=25050 rss_peak_kb=32484 index_scan_units=77090209
+k=20000 oracle exit=3 wall=0:00.25 rss_kb=60840 
+k=20000 new-vs-oracle {"exit": [3, 3], "stdout_equal": true, "stderr_equal": true, "report_equal": true, "stats": "siyo-rt: collections=31 heap_peak_kb=25051 rss_peak_kb=32576 index_scan_units=77090209", "match": true}
+k=20000 old-vs-oracle {"exit": [3, 3], "stdout_equal": true, "stderr_equal": true, "report_equal": true, "stats": "siyo-rt: collections=31 heap_peak_kb=25050 rss_peak_kb=32484 index_scan_units=77090209", "match": true}
+k=40000 new exit=3 wall=0:01.17 rss_kb=65396 siyo-rt: collections=32 heap_peak_kb=49983 rss_peak_kb=65396 index_scan_units=154779709
+k=40000 old exit=3 wall=0:17.66 rss_kb=64988 siyo-rt: collections=32 heap_peak_kb=49983 rss_peak_kb=64988 index_scan_units=154779709
+k=40000 oracle exit=3 wall=0:00.56 rss_kb=107668 
+k=40000 new-vs-oracle {"exit": [3, 3], "stdout_equal": true, "stderr_equal": true, "report_equal": true, "stats": "siyo-rt: collections=32 heap_peak_kb=49983 rss_peak_kb=65396 index_scan_units=154779709", "match": true}
+k=40000 old-vs-oracle {"exit": [3, 3], "stdout_equal": true, "stderr_equal": true, "report_equal": true, "stats": "siyo-rt: collections=32 heap_peak_kb=49983 rss_peak_kb=64988 index_scan_units=154779709", "match": true}
+k=80000 new exit=3 wall=0:01.95 rss_kb=130228 siyo-rt: collections=33 heap_peak_kb=100288 rss_peak_kb=130228 index_scan_units=310719814
+k=80000 oracle exit=3 wall=0:01.07 rss_kb=203452 
+k=80000 new-vs-oracle {"exit": [3, 3], "stdout_equal": true, "stderr_equal": true, "report_equal": true, "stats": "siyo-rt: collections=33 heap_peak_kb=100288 rss_peak_kb=130228 index_scan_units=310719814", "match": true}

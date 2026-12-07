@@ -1,0 +1,1 @@
+{"exit": [3, 3], "stdout_equal": true, "stderr_equal": true, "report_equal": true, "stats": "siyo-rt: collections=16 heap_peak_kb=7902 rss_peak_kb=12416 index_scan_units=18861595", "match": true}
