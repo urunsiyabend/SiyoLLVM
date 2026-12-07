@@ -1,6 +1,7 @@
 package siyollvm.frontend;
 
 import codeanalysis.FunctionSymbol;
+import codeanalysis.StructSymbol;
 import codeanalysis.VariableSymbol;
 import codeanalysis.binding.BoundBlockStatement;
 import codeanalysis.text.SourceText;
@@ -49,10 +50,12 @@ public record LoweredProgram(List<Unit> units, IdentityHashMap<FunctionSymbol, U
      * @param init      The file's own zero-argument {@code init}, or null.
      * @param functions Lowered function bodies the file declares, in declaration order.
      * @param declarationOffsets Source offset of each function's name, for diagnostics.
+     * @param structs   The struct types the file's binder knew, by the name the file writes them as: lets the
+     *                  validator follow a declared field type ({@code s.xs} declared {@code float[]}).
      */
     public record Unit(String file, String identity, SourceText text, BoundBlockStatement topLevel, FunctionSymbol init,
                        LinkedHashMap<FunctionSymbol, BoundBlockStatement> functions,
-                       Map<FunctionSymbol, Integer> declarationOffsets) {
+                       Map<FunctionSymbol, Integer> declarationOffsets, Map<String, StructSymbol> structs) {
     }
 
     /** The key of a module function: its module's class, its JVM method name and its arity. */

@@ -1,0 +1,7 @@
+fn it(b: bool) -> int { if b { throw "boom" } return 1 }
+fn main() { mut v = try { it(false) } catch e { 2.5 }
+v = v + 1
+println(v)
+mut f = try { 1.5 } catch e { 0 }
+f = f * 2.0
+println(f) }

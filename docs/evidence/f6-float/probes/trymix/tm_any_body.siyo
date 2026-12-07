@@ -1,0 +1,4 @@
+fn main() { imut a: any = 1
+imut v = try { a } catch e { 2.5 }
+println(v)
+println(typeName(v)) }

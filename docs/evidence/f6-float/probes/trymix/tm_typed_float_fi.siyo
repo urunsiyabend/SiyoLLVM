@@ -1,0 +1,5 @@
+fn ft(b: bool) -> float { if b { throw "boom" } return 1.5 }
+fn main() { imut t: float = try { ft(false) } catch e { 0 }
+println(t)
+imut u: float = try { ft(true) } catch e { 0 }
+println(u) }

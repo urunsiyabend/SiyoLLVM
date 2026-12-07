@@ -1,0 +1,4 @@
+fn it(b: bool) -> int { if b { throw "boom" } return 1 }
+struct P { x: float }
+fn main() { imut p = P { x: try { it(false) } catch e { 2.5 } }
+println(p.x) }

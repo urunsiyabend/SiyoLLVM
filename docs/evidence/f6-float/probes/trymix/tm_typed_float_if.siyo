@@ -1,0 +1,5 @@
+fn it(b: bool) -> int { if b { throw "boom" } return 1 }
+fn main() { imut t: float = try { it(false) } catch e { 2.5 }
+println(t)
+imut u: float = try { it(true) } catch e { 2.5 }
+println(u) }

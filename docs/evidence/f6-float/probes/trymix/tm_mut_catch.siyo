@@ -1,0 +1,3 @@
+fn it(b: bool) -> int { if b { throw "boom" } return 1 }
+fn main() { mut u = try { it(true) } catch e { 2.5 }
+println(u) }

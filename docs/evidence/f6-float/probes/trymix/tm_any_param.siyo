@@ -1,0 +1,3 @@
+fn show(x: any) { println(x) }
+fn main() { imut v = try { 1 } catch e { 2.5 }
+show(v) }

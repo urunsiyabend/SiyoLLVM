@@ -26,6 +26,16 @@ Date 2026-12-07, HEAD e775cee, reference `siyoc` 0.9.0 at SiyoCompiler 02c2262
   builtin parseFloat()/toInt() is not supported`, `Module 'std/math' not
   found`) or with the same bind/parse error as the reference; the one accepted
   probe (`toint_long_big`, `toInt(long)`) involves no float.
+- Final-review fix (2026-12-07, on top of e11784d): rows 49–56 come from
+  `probes/trymix/*.siyo` (try expressions mixing float with int/long/any) and
+  `probes/push/*.siyo` (push of a float through declared element types), run
+  with the same `probes/tools/run.py` against the SiyoLLVM build of the fix;
+  results in `probes/results-final-fix.json` (the try-mix probes ran on
+  e11784d, the push probes on the fix's build). For every probe the reference
+  runs and SiyoLLVM accepts, the native stdout, first stderr line and exit
+  code equal the reference's; the reference-running probes SiyoLLVM rejects
+  are `push_mut_struct`, `push_arr_of_struct` and `push_field_int` (row 56).
+  "SiyoLLVM today" in those rows describes the fix's build.
 
 ## Summary by construct
 
@@ -84,6 +94,14 @@ diagnostic or `Module 'std/math' not found`.
 | 46 | `math.sqrt(2)` (int argument to a **module** function), `lib.half(3)` cross-module | **bind error** `Parameter 'n' expects type Double but was given Integer` — module functions do not widen arguments, local ones do | same | none |
 | 47 | `math.PI` | bind error `Name 'math' does not exist` (no such member) | `Module 'std/math' not found` | none |
 | 48 | module float globals, functions, struct with float fields, NaN through a module call | runs | rejects | `modules/modules_float` |
+| 49 | try expression mixing float and int/long, value from the body: `imut v = try { 1.5 } catch e { 0 }`, `try { 1.5 } catch e { 4L }`, `try { it(false) } catch e { 2.5 }`, `try { lt(false) } catch e { 2.5 }`, typed `imut t: float = …`, `imut t: int = try { 1 } catch e { 2.5 }`, `mut` locals, conditions | runs; the local takes the **body's** static type: `try { 1 } catch e { 2.5 }` is an int (`1`, `w / 2` = `0`), `try { 1.5 } catch e { 0 }` a float; a typed float local from an int/long body converts (`3.0`) | same output (final-fix probes `probes/trymix/`) | `float_any_try_mix` |
+| 50 | the same with the catch value used: `try { ft(true) } catch e { 0 }` / `{ 4L }` (int/long into a float try) | runs: the catch value is boxed and read back through `Number.doubleValue()`: `0.0`, `4.0` | same output | `float_any_try_mix` |
+| 51 | float catch value into an int/long try: `imut w = try { it(true) } catch e { 2.5 }` (also `mut`, typed `float` local from an int body, `return try … ` from a float function, `any` target) | runs, then **ClassCastException** `class java.lang.Double cannot be cast to class java.lang.Integer` (`…Long` for a long body); catchable | same output and exit (uncaught: exit 1, same stderr line) | `float_any_try_mix` (caught) |
+| 52 | try mixing through `any`: `try { a } catch e { 2.5 }` with `a: any = 1` / `5L`, typed float local; `imut c: any = try { 1 } catch e { 2.5 }`; passing such a local to an `any` parameter | runs: inferred local is an `any` (`1`); a typed float local unboxes via `Number.doubleValue()` (`2.0`, `6.0`) | same output | `float_any_try_mix` |
+| 53 | try mix as an operand or literal element: `(try { 1 } catch e { 2.5 }) + 1`, `{"k": try …}`, `S { x: try … }` | **VerifyError** `Instruction type does not match stack map` | rejected: `try expressions here (…) are` (the existing try-position rule) | none |
+| 54 | `imut t: long = try { 1.5 } catch e { 4L }`, `imut xs: float[] = [1.5, try { it(false) } catch e { 2.5 }]` | bind errors (`Cannot convert type <class java.lang.Double> to <class java.lang.Long>` / `Integer> to <class java.lang.Double>`) | same | none |
+| 55 | `push(s.xs, 2.5)` with a struct field declared `float[]`/`any[]` (struct-literal `imut` local, typed local or parameter, nested struct `o.i.xs`, declared `S[]` element), `push(f(), 2.5)` with `f` declared `-> float[]`, `push(xs[0], 3.5)` with `xs: Array<float[]>`, `push(m["k"], 3.5)` with `m: Map<string, float[]>`, `push(pop(xs), …)` | runs, pushes onto the held array | was rejected; now accepted (declared element type followed as `TypeResolver.declaredTypeNameOf` does), same output (`probes/push/`) | `float_core_push_declared` |
+| 56 | `push(s.xs, 2.5)` where `s` is an inferred `mut` struct local, or `rs[0].xs` for an inferred array of structs `imut rs = [S {…}]`; `push(s.xs, 2.5)` with `xs: int[]` | runs (`[1, 2.5]` for the int field: a Double in an int array) | still rejected (`push() of a float onto an array not known to hold floats or any values is`); workaround `imut xs: float[] = s.xs; push(xs, 2.5)` (same array: `s.xs` shows the push on both) or declare the type (`mut s: S`, `imut rs: S[]`) | `float_core_push_declared` (workarounds) |
 
 Constructs the reference runs that SiyoLLVM rejects today: rows 1, 4–9, 11,
 14 (widening sites), 15, 16, 18–21, 24–27, 29–33, 35, 36, 38, 40–44, 48. All

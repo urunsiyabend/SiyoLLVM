@@ -1,0 +1,3 @@
+fn main() { imut v = try { 1.5 } catch e { 4L }
+println(v)
+println(v + 1) }

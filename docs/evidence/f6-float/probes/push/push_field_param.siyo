@@ -1,0 +1,7 @@
+struct S { xs: float[] }
+fn add(s: S, v: float) { push(s.xs, v) }
+fn main() { imut s = S { xs: [] }
+add(s, 2.5)
+add(s, 1)
+println(s.xs)
+println(len(s.xs)) }

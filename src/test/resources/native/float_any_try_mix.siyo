@@ -1,0 +1,123 @@
+// try expressions whose body and catch values mix int/long and float: the
+// local takes the body's static type; a catch value of another type is
+// stored boxed and cast back (Integer/Long cast, or Number.doubleValue for
+// float), so a float catch value for an int/long body is a
+// ClassCastException, and an int/long value for a float body converts.
+
+fn ft(b: bool) -> float {
+    if b { throw "boom" }
+    return 1.5
+}
+
+fn it(b: bool) -> int {
+    if b { throw "boom" }
+    return 1
+}
+
+fn lt(b: bool) -> long {
+    if b { throw "boom" }
+    return 3L
+}
+
+fn at(b: bool) -> any {
+    imut x: any = 7
+    if b { throw "boom" }
+    return x
+}
+
+fn rf(b: bool) -> float {
+    return try { it(b) } catch e { 2.5 }
+}
+
+fn show(x: any) {
+    println("show " + x)
+}
+
+fn section0() {
+    imut v1 = try { 1.5 } catch e { 0 }
+    println(v1)
+    println(v1 + 1)
+    imut v2 = try { ft(true) } catch e { 0 }
+    println(v2)
+    println(v2 * 2)
+    imut v3 = try { ft(true) } catch e { 4L }
+    println(v3 + 1)
+    imut v4 = try { 1.5 } catch e { 4L }
+    println(v4 - 1)
+    imut w1 = try { 1 } catch e { 2.5 }
+    println(w1)
+    println(w1 / 2)
+    imut w2 = try { it(false) } catch e { 2.5 }
+    println(w2 + 1)
+    imut w3 = try { lt(false) } catch e { 2.5 }
+    println(w3 + 1)
+    imut t1: float = try { ft(false) } catch e { 0 }
+    println(t1)
+    imut t2: float = try { ft(true) } catch e { 0 }
+    println(t2)
+    imut t3: float = try { lt(false) } catch e { 2.5 }
+    println(t3 + 0.5)
+    imut t4: float = try { it(false) } catch e { 2.5 }
+    println(t4 / 2)
+    imut t5: int = try { 1 } catch e { 2.5 }
+    println(t5)
+    println(rf(false))
+    mut m1 = try { it(false) } catch e { 2.5 }
+    m1 = m1 + 1
+    println(m1)
+    mut m2 = try { 1.5 } catch e { 0 }
+    m2 = m2 * 2.0
+    println(m2)
+    if w2 > 0 { println("pos") }
+    if v1 > 1 { println("big") }
+}
+
+fn section1() {
+    imut a: any = 1
+    imut b1 = try { a } catch e { 2.5 }
+    println(b1)
+    show(b1)
+    imut b2: float = try { a } catch e { 2.5 }
+    println(b2 + 1)
+    imut l: any = 5L
+    imut b3: float = try { l } catch e { 2.5 }
+    println(b3 + 1)
+    imut b4: float = try { at(false) } catch e { 2.5 }
+    println(b4)
+    imut b5: float = try { at(true) } catch e { 2.5 }
+    println(b5)
+    imut b6 = try { at(true) } catch e { 2.5 }
+    println(b6)
+    imut c1: any = try { 1 } catch e { 2.5 }
+    println(c1)
+    imut c2: any = try { 1.5 } catch e { 0 }
+    println(c2)
+}
+
+fn section2() {
+    try {
+        imut x = try { it(true) } catch e { 2.5 }
+        println(x)
+    } catch e2 { println("outer " + e2) }
+    try {
+        imut y: float = try { it(true) } catch e { 2.5 }
+        println(y)
+    } catch e3 { println("outer " + e3) }
+    try {
+        imut z = try { lt(true) } catch e { 2.5 }
+        println(z)
+    } catch e4 { println("outer " + e4) }
+    try { println(rf(true)) } catch e5 { println("outer " + e5) }
+    try {
+        imut c3: any = try { it(true) } catch e { 2.5 }
+        println(c3)
+    } catch e6 { println("outer " + e6) }
+    try { show(try { it(true) } catch e { 2.5 }) } catch e7 { println("outer " + e7) }
+    try { show(try { it(false) } catch e { 2.5 }) } catch e8 { println("outer " + e8) }
+}
+
+fn main() {
+    section0()
+    section1()
+    section2()
+}

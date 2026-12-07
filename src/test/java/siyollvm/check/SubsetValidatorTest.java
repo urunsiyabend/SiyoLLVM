@@ -141,18 +141,33 @@ class SubsetValidatorTest {
             `import "std/math" fn main() { println(math.sqrt(2.0) + math.floor(-2.5) + math.ceil(2.5)) }`
             `import "std/math" fn main() { println(math.abs(-3) + math.min(1, 2) + math.max(1, 2)) }`
             `import "std/math" as m fn f(a: any) -> float { return m.sqrt(a) } fn main() { println(f(4)) }`
+            struct S { xs: float[] } fn main() { imut s = S { xs: [] } push(s.xs, 1.5) }
+            struct S { xs: float[] } fn main() { mut s: S = S { xs: [] } push(s.xs, 1.5) }
+            struct S { xs: any[] } fn f(s: S) { push(s.xs, 1.5) } fn main() { }
+            struct S { xs: float[] } struct O { s: S } fn main() { imut o = O { s: S { xs: [] } } push(o.s.xs, 1.5) }
+            struct S { xs: float[] } fn main() { imut ss: S[] = [S { xs: [] }] push(ss[0].xs, 1.5) }
+            fn f() -> float[] { return [] } fn main() { push(f(), 1.5) }
+            fn main() { imut m: Map<string, float[]> = {"k": []} push(m["k"], 1.5) }
+            fn main() { imut xs: Array<any[]> = [[]] push(xs[0], 1.5) push(pop(xs), 2.5) }
             """)
     void floatsAreSupported(String source) {
         assertEquals(List.of(), validate(source));
     }
 
-    // The reference runs push(int[], 1.5), leaving a Double in an int array;
-    // assigning or returning a float as an any fails its verifier.
+    // The reference runs push(int[], 1.5), leaving a Double in an int array,
+    // so a push of a float needs an element type declared float or any; a
+    // struct in an inferred mut local or an inferred array of structs is not
+    // followed (see docs/SUBSET.md for the workarounds). Assigning or returning a float as an any fails its verifier.
     @ParameterizedTest(name = "{1}")
     @CsvSource(delimiter = '|', textBlock = """
             fn main() { mut xs: int[] = [1] push(xs, 1.5) }                      | push() of a float onto an array not known to hold floats or any values is
             fn main() { mut xs = ["a"] push(xs, 1.5) }                           | push() of a float onto an array not known to hold floats or any values is
             fn f(xs: int[]) { push(xs, 1.5) } fn main() { }                      | push() of a float onto an array not known to hold floats or any values is
+            struct S { xs: int[] } fn main() { imut s = S { xs: [1] } push(s.xs, 1.5) }  | push() of a float onto an array not known to hold floats or any values is
+            struct S { xs: float[] } fn main() { mut s = S { xs: [] } push(s.xs, 1.5) }  | push() of a float onto an array not known to hold floats or any values is
+            struct S { xs: float[] } fn main() { imut rs = [S { xs: [] }] push(rs[0].xs, 1.5) } | push() of a float onto an array not known to hold floats or any values is
+            fn f() -> int[] { return [1] } fn main() { push(f(), 1.5) }          | push() of a float onto an array not known to hold floats or any values is
+            fn main() { imut xs: Array<int[]> = [[1]] push(xs[0], 1.5) }         | push() of a float onto an array not known to hold floats or any values is
             fn main() { mut a: any = "s" a = 1.5 println(a) }                    | assignments of float to any are
             fn f() -> any { return 1.5 } fn main() { println(f()) }              | returning float from a function returning any is
             """)

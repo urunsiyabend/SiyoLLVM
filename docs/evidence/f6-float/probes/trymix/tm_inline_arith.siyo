@@ -1,0 +1,4 @@
+fn it(b: bool) -> int { if b { throw "boom" } return 1 }
+fn main() { println((try { it(false) } catch e { 2.5 }) + 1)
+println((try { it(true) } catch e { 2.5 }) + 1)
+println(10 - (try { 1.5 } catch e { 0 })) }

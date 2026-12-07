@@ -5,6 +5,7 @@ import codeanalysis.DiagnosticBox;
 import codeanalysis.FunctionSymbol;
 import codeanalysis.ModuleRegistry;
 import codeanalysis.ModuleSymbol;
+import codeanalysis.StructSymbol;
 import codeanalysis.VariableSymbol;
 import codeanalysis.binding.Binder;
 import codeanalysis.binding.BoundBlockStatement;
@@ -122,7 +123,7 @@ public final class Frontend {
             BoundBlockStatement topLevel = module.getTopLevelBlock() != null
                     ? module.getTopLevelBlock() : new BoundBlockStatement(new ArrayList<>());
             LoweredProgram.Unit unit = unit(display, identity, moduleTree, module.getFunctionBodies(), topLevel,
-                    module.initFunction());
+                    module.initFunction(), module.getStructs());
             units.add(unit);
             for (FunctionSymbol function : unit.functions().keySet()) {
                 // Two functions under one key (nested functions of the same
@@ -148,7 +149,8 @@ public final class Frontend {
         for (FunctionSymbol function : own.keySet()) {
             if (function.getName().equals("init") && function.getParameters().isEmpty()) init = function;
         }
-        units.add(unit(file, absolute.toString(), tree, own, Lowerer.lower(scope.getBoundStatement()), init));
+        units.add(unit(file, absolute.toString(), tree, own, Lowerer.lower(scope.getBoundStatement()), init,
+                scope.getStructTypes()));
 
         IdentityHashMap<FunctionSymbol, LoweredProgram.Unit> unitOf = new IdentityHashMap<>();
         for (LoweredProgram.Unit unit : units) {
@@ -164,7 +166,8 @@ public final class Frontend {
      * already lowered them (impl methods).
      */
     private static LoweredProgram.Unit unit(String file, String identity, SyntaxTree tree, Map<FunctionSymbol, BoundBlockStatement> bodies,
-                                            BoundBlockStatement topLevel, FunctionSymbol init) {
+                                            BoundBlockStatement topLevel, FunctionSymbol init,
+                                            Map<String, StructSymbol> structs) {
         Map<String, Integer> declared = new HashMap<>();
         Set<String> implMethods = new HashSet<>();
         findDeclarations(tree.getRoot(), declared, implMethods);
@@ -180,7 +183,8 @@ public final class Frontend {
             boolean lowered = function.getDeclarationSpan() == null && implMethods.contains(key(function));
             functions.put(function, lowered ? entry.getValue() : Lowerer.lower(entry.getValue()));
         }
-        return new LoweredProgram.Unit(file, identity, tree.getText(), topLevel, init, functions, offsets);
+        return new LoweredProgram.Unit(file, identity, tree.getText(), topLevel, init, functions, offsets,
+                structs == null ? Map.of() : Map.copyOf(structs));
     }
 
     /** The prefix of the pseudo-path the binder gives a module it found on the classpath. */

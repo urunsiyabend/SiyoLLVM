@@ -7,6 +7,7 @@ import codeanalysis.ParameterSymbol;
 import codeanalysis.SiyoArray;
 import codeanalysis.SiyoMap;
 import codeanalysis.SiyoStruct;
+import codeanalysis.StructSymbol;
 import codeanalysis.binding.BoundArrayLiteralExpression;
 import codeanalysis.binding.BoundAssignmentExpression;
 import codeanalysis.binding.BoundBinaryExpression;
@@ -268,6 +269,8 @@ public final class SubsetValidator {
     private boolean _emptyStack;
     /** Element types of array variables declared from an array literal without a type name. */
     private final Map<VariableSymbol, Class<?>> _literalElements = new IdentityHashMap<>();
+    /** Struct types of read-only variables declared from a struct literal (never reassigned to another struct). */
+    private final Map<VariableSymbol, StructSymbol> _literalStructs = new IdentityHashMap<>();
 
     private SubsetValidator(LoweredProgram program) {
         _program = program;
@@ -331,6 +334,9 @@ public final class SubsetValidator {
             case BoundVariableDeclaration declaration -> {
                 if (declaration.getInitializer() instanceof BoundArrayLiteralExpression literal) {
                     _literalElements.put(declaration.getVariable(), literal.getElementType());
+                } else if (declaration.getInitializer() instanceof BoundStructLiteralExpression literal
+                        && declaration.getVariable().isReadOnly()) {
+                    _literalStructs.put(declaration.getVariable(), literal.getStructType());
                 }
                 _emptyStack = true;
                 if (validatesCleanly(declaration.getInitializer())) {
@@ -456,19 +462,65 @@ public final class SubsetValidator {
 
     /**
      * Whether an array is known to hold floats or any values: a literal of
-     * either, or a variable declared {@code float[]}/{@code any[]} or from
-     * such a literal.
+     * either, a variable declared {@code float[]}/{@code any[]} or from such a
+     * literal, or an expression whose declared type the binder records (a
+     * struct field, a call to a function declared to return one, an element
+     * or map value of a declared container, a popped element).
      */
     private boolean holdsFloats(BoundExpression array) {
         Class<?> element = null;
         if (array instanceof BoundArrayLiteralExpression literal) {
             element = literal.getElementType();
-        } else if (array instanceof BoundVariableExpression variable) {
-            String name = TypeResolver.elementTypeNameOf(variable.getVariable().getDeclaredTypeName());
-            element = name == null ? _literalElements.get(variable.getVariable())
-                    : name.equals("float") ? Double.class : name.equals("any") ? Object.class : null;
+        } else if (array instanceof BoundVariableExpression variable
+                && variable.getVariable().getDeclaredTypeName() == null) {
+            element = _literalElements.get(variable.getVariable());
+        } else {
+            String name = TypeResolver.elementTypeNameOf(declaredTypeName(array));
+            element = "float".equals(name) ? Double.class : "any".equals(name) ? Object.class : null;
         }
         return element == Double.class || element == Object.class;
+    }
+
+    /**
+     * The type an expression was declared as, written out, or null when no
+     * declaration names it; {@link TypeResolver#declaredTypeNameOf} over what
+     * the validator can see.
+     */
+    private String declaredTypeName(BoundExpression expression) {
+        return switch (expression) {
+            case BoundVariableExpression variable -> variable.getVariable().getDeclaredTypeName();
+            case BoundIndexExpression index -> containedTypeName(declaredTypeName(index.getTarget()));
+            case BoundMemberAccessExpression member -> {
+                StructSymbol owner = structOf(member.getTarget());
+                yield owner == null ? null : owner.getFieldTypeName(member.getMemberName());
+            }
+            case BoundCallExpression call when call.getFunction() == BuiltinFunctions.POP
+                    && !call.getArguments().isEmpty() ->
+                    TypeResolver.elementTypeNameOf(declaredTypeName(call.getArguments().get(0)));
+            case BoundCallExpression call when call.getFunction().getTypeParameters().isEmpty() ->
+                    call.getFunction().getDeclaredReturnTypeName();
+            default -> null;
+        };
+    }
+
+    /** An array's element type name or a map's value type name; null for anything else. */
+    private static String containedTypeName(String typeName) {
+        String element = TypeResolver.elementTypeNameOf(typeName);
+        if (element != null) return element;
+        if (!"Map".equals(TypeResolver.genericBaseName(typeName))) return null;
+        List<String> arguments = TypeResolver.typeArgumentsOf(typeName);
+        return arguments.size() == 2 ? arguments.get(1) : null;
+    }
+
+    /** The struct type of a struct-valued expression, or null when it is not statically known. */
+    private StructSymbol structOf(BoundExpression expression) {
+        if (expression instanceof BoundStructLiteralExpression literal) return literal.getStructType();
+        if (expression instanceof BoundVariableExpression variable) {
+            StructSymbol literal = _literalStructs.get(variable.getVariable());
+            if (literal != null && variable.getVariable().getDeclaredTypeName() == null) return literal;
+        }
+        String name = declaredTypeName(expression);
+        return name == null ? null : _unit.structs().get(name);
     }
 
     /** The binder makes member access on anything but a struct an error; this keeps the emitter safe. */

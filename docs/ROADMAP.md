@@ -95,7 +95,10 @@ after it; F5's status is in the table above.
   (declarations, local-function arguments, returns, fields, elements and compound assignment widen; a plain
   assignment after declaration and arguments to another module's functions, `std/math` included, do not);
   there is no long → float or float → long builtin; a null `any` read as a float gives an NPE without the
-  JVM's helpful `because …` text.
+  JVM's helpful `because …` text; `push` of a float needs an array whose element type is statically known
+  to be float or `any` (a field of a struct in an inferred `mut` local or of an element of an inferred
+  struct array is not followed; workaround `imut xs: float[] = s.xs; push(xs, 2.5)`, same array, or declare
+  the local's type).
 - **Not in the subset:** sum types and `match`; lambdas and closures (so no `sort`, `map`, `filter`,
   `reduce`, `forEach`; the ledger hand-writes a merge sort); sets; interfaces, actors, generic functions,
   `scope`/`spawn`/`send`; `import java` and every other Java interop; most of the std library beyond `std/io`,

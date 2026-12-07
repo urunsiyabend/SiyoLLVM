@@ -1,0 +1,5 @@
+fn mk() -> float[] { return [0.5] }
+fn main() { imut a = mk()
+push(mk(), 2.5)
+push(a, 1.5)
+println(a) }

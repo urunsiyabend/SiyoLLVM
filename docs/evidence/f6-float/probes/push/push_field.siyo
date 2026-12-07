@@ -1,0 +1,7 @@
+struct S { xs: float[], ys: any[] }
+fn main() { imut s = S { xs: [1.5], ys: [1] }
+push(s.xs, 2.5)
+push(s.ys, 3.5)
+println(s.xs)
+println(s.ys)
+println(s.xs[1] + 1) }

@@ -206,10 +206,14 @@ SiyoStr *siyo_rt_str_of_string(const SiyoStr *s) {
 /* --- floats ---------------------------------------------------------------- */
 
 /*
- * The runtime does no floating-point arithmetic of its own: a double is
- * handled through its IEEE 754 bits, and decimal conversion is left to libc's
- * correctly rounded snprintf("%.*e") and strtod (glibc's are exact). So no
- * result here depends on how clang optimises or contracts FP operations.
+ * The runtime's own floating-point operations are few: comparisons, int and
+ * long to double conversions (single, correctly rounded steps), and in
+ * siyo_rt_fmod a product or a 0 * x that only makes a NaN or a signed zero.
+ * None is an add or subtract of a product, so contraction into an FMA cannot
+ * change them. A double is otherwise handled through its IEEE 754 bits, and
+ * decimal conversion is left to libc's correctly rounded snprintf("%.*e") and
+ * strtod (glibc's are exact). So no result here depends on how clang
+ * optimises or contracts FP operations.
  */
 static uint64_t siyo_rt_bits_of(double d) {
     uint64_t bits;

@@ -98,7 +98,19 @@ returning `any` (`VerifyError` on the reference; `assignments of float to
 any`, `returning float from a function returning any`); `push(xs, 1.5)` onto
 an array not known to hold floats or `any` values (the reference puts a
 `Double` into an `int[]` unchecked; `push() of a float onto an array not
-known to hold floats or any values`); `toInt(a)` of an `any` (above);
+known to hold floats or any values`). An array is known to hold floats or
+`any` values when it is such a literal, a variable declared `float[]`/`any[]`
+(or `Array<float>`, …) or from such a literal, or an expression whose
+declared type the binder records: a struct field declared so (`s.xs`, where
+`s` is a struct-literal `imut` local, a typed local or parameter, a nested
+field `o.i.xs` or an element of a declared `S[]`), a call to a function
+declared `-> float[]`, an element of a declared `Array<float[]>`, a value of
+a declared `Map<string, float[]>`, or `pop` of one of those. A field of a
+struct in an inferred `mut` local (`mut s = S { … }`) or of an element of an
+inferred array of structs (`imut rs = [S { … }]`, `rs[0].xs`) is not
+followed: declare the type (`mut s: S = …`, `imut rs: S[] = …`) or copy the
+array into a typed local, `imut xs: float[] = s.xs; push(xs, 2.5)`, which
+pushes onto the same array (`s.xs` sees it). `toInt(a)` of an `any` (above);
 `math.pow` (below). The forms the reference does not parse or bind are its
 errors here too: `1e3`, `.5`, `1.`, `1.0f`, `0x1p3`, `1_000.5` (parse
 errors), `1.5L`, `%=`, a float in a bitwise operator or as a condition,
@@ -419,6 +431,12 @@ mode. The probe matrix is `docs/evidence/f6-float/probe-matrix.md`.
   reference. `any + 1.5` unboxes the `any` as a number; a boxed float beside
   an int or long raises `ClassCastException` (`Double` to `Integer`/`Long`).
   `throw 1.5` and uncaught `codeanalysis.SiyoThrow: 1.5` as on the reference.
+  A `try` expression whose body and catch values mix float with int or long
+  takes the body's type: `try { 1 } catch e { 2.5 }` is an int, `try { 1.5 }
+  catch e { 0 }` a float. The catch value is boxed and read back as the body's
+  type, so an int or long catch value of a float `try` converts (`0.0`), and a
+  float catch value of an int or long `try` raises `ClassCastException`
+  (`Double` to `Integer`/`Long`) when the catch runs, as on the reference.
 - **Arrays and structs:** `float[]`, nested float arrays, `Map<K, float>`,
   `Map<float, V>` and float struct fields, globals and module members work as
   for the other value types.

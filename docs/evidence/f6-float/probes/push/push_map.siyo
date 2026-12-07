@@ -1,0 +1,3 @@
+fn main() { imut m: Map<string, float[]> = {"k": [1.5]}
+push(m["k"], 3.5)
+println(m) }
