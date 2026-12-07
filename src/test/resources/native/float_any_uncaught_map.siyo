@@ -1,0 +1,7 @@
+// Uncaught float exception / unboxing failure (probe any/map_float_get_missing.siyo): stdout flushed, the
+// exception's first stderr line, exit status 1.
+fn main() {
+    mut v: Map<string, float> = {"a": 1.5}
+    imut x: float = v["zz"]
+    println(x)
+}

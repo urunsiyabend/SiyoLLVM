@@ -1,0 +1,4 @@
+fn main() {
+    println("before")
+    throw 2.5
+}

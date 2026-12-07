@@ -1,0 +1,4 @@
+fn main() {
+    imut xs = [1, 2]
+    println(xs[1.0])
+}

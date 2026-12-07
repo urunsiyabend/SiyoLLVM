@@ -1,0 +1,17 @@
+fn main() {
+    mut f = 0.0
+    for i in range(0, 10) { f += 0.1 }
+    println(f)
+    mut x = 1.0
+    mut n = 0
+    while x + 1.0 != x { x *= 2.0
+        n += 1 }
+    println(n)
+    println(x)
+    mut t = 1.0
+    mut m = 0
+    while t / 2.0 != 0.0 { t /= 2.0
+        m += 1 }
+    println(m)
+    println(t)
+}

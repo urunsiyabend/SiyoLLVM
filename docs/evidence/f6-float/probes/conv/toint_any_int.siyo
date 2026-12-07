@@ -1,0 +1,4 @@
+fn main() {
+    imut a: any = 7
+    println(toInt(a))
+}

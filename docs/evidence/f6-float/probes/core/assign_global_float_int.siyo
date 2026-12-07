@@ -1,0 +1,5 @@
+mut g: float = 1.0
+fn main() {
+    g = 7
+    println(g)
+}

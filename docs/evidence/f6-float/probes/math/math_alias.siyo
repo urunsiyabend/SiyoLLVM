@@ -1,0 +1,5 @@
+import "std/math" as m
+fn main() {
+    println(m.sqrt(9.0))
+    println(m.floor(9.99))
+}

@@ -1,0 +1,1 @@
+pub fn half(x: float) -> float { return x / 2.0 }

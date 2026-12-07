@@ -1,0 +1,6 @@
+fn main() {
+    imut xs = [1, 2.5]
+    println(xs)
+    imut ys = [1.5, "a", true]
+    println(ys)
+}

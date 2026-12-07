@@ -1,0 +1,24 @@
+fn boom(x: float) -> float {
+    if x > 1.0 { throw x }
+    return x
+}
+fn main() {
+    try { throw 1.5 } catch e { println("caught " + e) }
+    try { throw 0.0 / 0.0 } catch e { println(e) }
+    try { throw -0.0 } catch e: float { println(e + 1) }
+    try { throw 2.5 } catch e: any { println(e) }
+    try { boom(3.5) } catch e { println("boom " + e) }
+    println(boom(0.5))
+    imut v = try { boom(7.0) } catch e { 0.0 - 1.0 }
+    println(v)
+    try {
+        try { throw 1.5 } catch e: int { println("int?") }
+    } catch e2 { println("outer " + e2) }
+    try {
+        try { throw 1 } catch e: float { println("float " + e) }
+    } catch e3 { println("outer " + e3) }
+    try { println(1 / 0) } catch e { println(e) }
+    println(1.0 / 0)
+    try { throw 7L } catch e: float { println("long as float " + (e + 0.5)) }
+    try { throw "s" } catch e: float { println("str?") }
+}

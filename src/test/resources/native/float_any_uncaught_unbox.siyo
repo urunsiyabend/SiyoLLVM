@@ -1,0 +1,7 @@
+// Uncaught float exception / unboxing failure (probe any/any_float_string.siyo): stdout flushed, the
+// exception's first stderr line, exit status 1.
+fn main() {
+    imut a: any = "x"
+    imut f: float = a
+    println(f)
+}

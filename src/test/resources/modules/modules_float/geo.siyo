@@ -1,0 +1,8 @@
+mut scale: float = 1.5
+imut half = 0.5
+struct Pt { x: float, y: float }
+fn area(w: float, h: float) -> float { return w * h * scale }
+fn mid(a: Pt, b: Pt) -> Pt { return Pt { x: (a.x + b.x) * half, y: (a.y + b.y) * half } }
+fn grow() { scale *= 2.0 }
+fn nan() -> float { return 0.0 / 0.0 }
+fn setScale(s: float) { scale = s }

@@ -1,0 +1,17 @@
+6
+{1: int, 1: long, 1.0: float, 0.0: zero, -0.0: negzero, NaN: nan3}
+int
+long
+float
+negzero
+nan3
+false
+{1: int, 1: long, 0.0: zero, -0.0: negzero, NaN: nan3}
+{a: 2.5, b: 2.0, c: 3.0}
+4.5
+{1.5: 11, 2.5: 2}
+[1.5, 2.5]
+1.5
+2.5
+{1.5: x, 2: y}
+x

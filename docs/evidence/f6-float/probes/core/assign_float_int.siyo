@@ -1,0 +1,5 @@
+fn main() {
+    mut f = 1.5
+    f = 7
+    println(f)
+}

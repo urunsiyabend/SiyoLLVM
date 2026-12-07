@@ -1,0 +1,34 @@
+// Missing float values: a float read from a missing map key or an unset struct
+// field unboxes null (NullPointerException naming Number.doubleValue()), a
+// non-number any read as float raises ClassCastException to Number, a boxed
+// float beside an int or long raises ClassCastException, parseFloat(null)
+// raises the JDK's NullPointerException.
+
+struct P { x: float, y: float }
+
+fn section0() {
+
+    mut v: Map<string, float> = {"a": 1.5}
+    try { imut x: float = v["zz"]
+        println(x) } catch e { println("map: " + e) }
+    try { println(v["zz"] + 1.0) } catch e { println("map+: " + e) }
+    try { println(v["zz"]) } catch e { println("println: " + e) }
+    imut p = P { y: 1.5 }
+    try { println(p.x + 1.0) } catch e { println("field: " + e) }
+    try { println(p.x) } catch e { println("field println: " + e) }
+    try { println("" + p.x) } catch e { println("field concat: " + e) }
+    imut a: any = null
+    try { println(parseFloat(a)) } catch e { println("parseFloat: " + e) }
+    imut s: any = "q"
+    try { imut f: float = s
+        println(f) } catch e { println("unbox: " + e) }
+    imut i: any = 1.5
+    try { println(i + 1) } catch e { println("int op: " + e) }
+    try { println(i + 1L) } catch e { println("long op: " + e) }
+    imut l: any = 2L
+    println(l + 1.5)
+}
+
+fn main() {
+    section0()
+}
