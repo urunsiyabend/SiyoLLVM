@@ -38,6 +38,7 @@ import codeanalysis.binding.BoundUnaryExpression;
 import codeanalysis.binding.BoundUnaryOperatorType;
 import codeanalysis.binding.BoundVariableDeclaration;
 import codeanalysis.binding.BoundVariableExpression;
+import codeanalysis.binding.TypeResolver;
 import siyollvm.frontend.LoweredProgram;
 import siyollvm.ir.Intrinsics;
 import siyollvm.frontend.SourceDiagnostic;
@@ -58,6 +59,16 @@ import java.util.Set;
  * checked, and anything not listed here is reported. The emitter only runs
  * on programs this accepts, so a construct the backend does not implement
  * can never be compiled into something else.
+ *
+ * <p>{@code float} ({@code Double}, Java's double) is a value type like int
+ * and long: literals, arithmetic and comparison with int, long or float
+ * operands (the binder's widenings, int and long to float, arrive as
+ * conversions), unary minus and plus, and every use below. Beside an any it
+ * unboxes the any through {@code Number.doubleValue()}. As for the other
+ * primitives, assigning or returning a float as an any fails verification on
+ * the reference and is rejected; so is {@code push} of a float onto an array
+ * not known to hold floats or any values, which the reference runs, leaving a
+ * Double in, say, an int array.
  *
  * <p>{@code any} ({@code Object}) values are accepted where the JVM backend
  * gives them a meaning SiyoLLVM reproduces: stored, passed, returned, printed,
@@ -141,14 +152,14 @@ import java.util.Set;
 public final class SubsetValidator {
 
     private static final Set<Class<?>> VALUE_TYPES =
-            Set.of(Integer.class, Long.class, Boolean.class, String.class, Object.class, SiyoArray.class,
-                    SiyoStruct.class, SiyoMap.class);
+            Set.of(Integer.class, Long.class, Double.class, Boolean.class, String.class, Object.class,
+                    SiyoArray.class, SiyoStruct.class, SiyoMap.class);
 
     /**
      * Types an any holds boxed. The JVM backend boxes them when declaring an
      * any or passing one, but not when assigning or returning one.
      */
-    private static final Set<Class<?>> PRIMITIVES = Set.of(Integer.class, Long.class, Boolean.class);
+    private static final Set<Class<?>> PRIMITIVES = Set.of(Integer.class, Long.class, Double.class, Boolean.class);
 
     private static final Set<BoundBinaryOperatorType> ARITHMETIC = EnumSet.of(
             BoundBinaryOperatorType.Addition, BoundBinaryOperatorType.Subtraction,
@@ -179,7 +190,7 @@ public final class SubsetValidator {
                 BuiltinFunctions.STARTS_WITH, BuiltinFunctions.ENDS_WITH, BuiltinFunctions.REPLACE,
                 BuiltinFunctions.TRIM, BuiltinFunctions.TO_UPPER, BuiltinFunctions.TO_LOWER,
                 BuiltinFunctions.CHR, BuiltinFunctions.ORD, BuiltinFunctions.PARSE_INT, BuiltinFunctions.PARSE_LONG,
-                BuiltinFunctions.TO_LONG, BuiltinFunctions.TO_INT_LONG, BuiltinFunctions.TO_INT_STR,
+                BuiltinFunctions.PARSE_FLOAT, BuiltinFunctions.TO_LONG, BuiltinFunctions.TO_INT_LONG, BuiltinFunctions.TO_INT_STR,
                 BuiltinFunctions.RANGE, BuiltinFunctions.SPLIT));
     }
 
@@ -206,7 +217,7 @@ public final class SubsetValidator {
                 BuiltinFunctions.SUBSTRING, BuiltinFunctions.CONTAINS, BuiltinFunctions.INDEX_OF,
                 BuiltinFunctions.STARTS_WITH, BuiltinFunctions.ENDS_WITH, BuiltinFunctions.REPLACE,
                 BuiltinFunctions.TRIM, BuiltinFunctions.TO_UPPER, BuiltinFunctions.TO_LOWER, BuiltinFunctions.ORD,
-                BuiltinFunctions.PARSE_INT, BuiltinFunctions.SPLIT));
+                BuiltinFunctions.PARSE_INT, BuiltinFunctions.PARSE_FLOAT, BuiltinFunctions.SPLIT));
     }
 
     /** Orderings an any operand beside an int or long is unboxed for. */
@@ -254,6 +265,8 @@ public final class SubsetValidator {
      * on an empty operand stack; {@link #validateExpression} clears it.
      */
     private boolean _emptyStack;
+    /** Element types of array variables declared from an array literal without a type name. */
+    private final Map<VariableSymbol, Class<?>> _literalElements = new IdentityHashMap<>();
 
     private SubsetValidator(LoweredProgram program) {
         _program = program;
@@ -315,6 +328,9 @@ public final class SubsetValidator {
         switch (statement) {
             case BoundBlockStatement block -> validateBlock(block);
             case BoundVariableDeclaration declaration -> {
+                if (declaration.getInitializer() instanceof BoundArrayLiteralExpression literal) {
+                    _literalElements.put(declaration.getVariable(), literal.getElementType());
+                }
                 _emptyStack = true;
                 if (validatesCleanly(declaration.getInitializer())) {
                     requireValueType(declaration.getVariable().getType(), "variables");
@@ -385,7 +401,10 @@ public final class SubsetValidator {
             case BoundBinaryExpression binary -> validateBinary(binary);
             case BoundConversionExpression conversion -> {
                 Class<?> from = conversion.getExpression().getClassType();
-                if (from == Integer.class && conversion.getClassType() == Long.class) {
+                // The binder's numeric widenings (widenTo): int to long, int or long to float.
+                Class<?> to = conversion.getClassType();
+                if ((from == Integer.class && to == Long.class)
+                        || ((from == Integer.class || from == Long.class) && to == Double.class)) {
                     _emptyStack = emptyStack;
                     validateExpression(conversion.getExpression());
                 } else {
@@ -432,6 +451,23 @@ public final class SubsetValidator {
         // Set for a first argument that was not there (a call with none).
         _emptyStack = false;
         _offset = saved;
+    }
+
+    /**
+     * Whether an array is known to hold floats or any values: a literal of
+     * either, or a variable declared {@code float[]}/{@code any[]} or from
+     * such a literal.
+     */
+    private boolean holdsFloats(BoundExpression array) {
+        Class<?> element = null;
+        if (array instanceof BoundArrayLiteralExpression literal) {
+            element = literal.getElementType();
+        } else if (array instanceof BoundVariableExpression variable) {
+            String name = TypeResolver.elementTypeNameOf(variable.getVariable().getDeclaredTypeName());
+            element = name == null ? _literalElements.get(variable.getVariable())
+                    : name.equals("float") ? Double.class : name.equals("any") ? Object.class : null;
+        }
+        return element == Double.class || element == Object.class;
     }
 
     /** The binder makes member access on anything but a struct an error; this keeps the emitter safe. */
@@ -514,6 +550,8 @@ public final class SubsetValidator {
         boolean supported = operand == Integer.class
                 ? op == BoundUnaryOperatorType.Identity || op == BoundUnaryOperatorType.Negation
                         || op == BoundUnaryOperatorType.OnesComplement
+                : operand == Double.class
+                ? op == BoundUnaryOperatorType.Identity || op == BoundUnaryOperatorType.Negation
                 : operand == Boolean.class && op == BoundUnaryOperatorType.LogicalNegation;
         if (validatesCleanly(unary.getOperand()) && !supported && requireValueType(operand, "values")) {
             report("unary operator " + op + " on " + typeName(operand) + " is");
@@ -536,11 +574,12 @@ public final class SubsetValidator {
             // to int and fails verification on the reference.
             Class<?> known = left == Object.class ? right : left;
             supported = op == BoundBinaryOperatorType.Equals || op == BoundBinaryOperatorType.NotEquals
-                    || (isInteger(known) && (ARITHMETIC.contains(op) || ORDERING.contains(op)));
+                    || (isNumeric(known) && (ARITHMETIC.contains(op) || ORDERING.contains(op)));
         } else if (left == String.class || right == String.class) {
             // == and != compare values; < <= > >= follow compareTo.
             supported = left == right && COMPARISON.contains(op);
-        } else if (isInteger(left) && isInteger(right)) {
+        } else if (isNumeric(left) && isNumeric(right)) {
+            // A float operand widens the other (I2D, L2D); bitwise operators are int only.
             supported = ARITHMETIC.contains(op) || COMPARISON.contains(op)
                     || (INT_ONLY.contains(op) && left == Integer.class && right == Integer.class);
         } else if (left == Boolean.class && right == Boolean.class) {
@@ -608,6 +647,10 @@ public final class SubsetValidator {
             Class<?> array = call.getArguments().get(0).getClassType();
             if (array != SiyoArray.class) {
                 report(function.getName() + "() on " + typeName(array) + " values is");
+            } else if (function == BuiltinFunctions.PUSH && call.getArguments().get(1).getClassType() == Double.class
+                    && !holdsFloats(call.getArguments().get(0))) {
+                // The binder lets push(xs, 1.5) put a Double into an int[] (the reference runs it).
+                report("push() of a float onto an array not known to hold floats or any values is");
             } else if (function == BuiltinFunctions.POP) {
                 // The binder types pop as the array's tracked element type.
                 requireValueType(call.getClassType(), "values");
@@ -701,18 +744,14 @@ public final class SubsetValidator {
         return _diagnostics.size() == before;
     }
 
-    private static boolean isInteger(Class<?> type) {
-        return type == Integer.class || type == Long.class;
+    private static boolean isNumeric(Class<?> type) {
+        return type == Integer.class || type == Long.class || type == Double.class;
     }
 
     /** Reports {@code type} unless it is a value type; returns whether it was. */
     private boolean requireValueType(Class<?> type, String what) {
         if (VALUE_TYPES.contains(type)) return true;
-        if (type == Double.class) {
-            report("float values are");
-        } else {
-            report(what + " of type " + typeName(type) + " are");
-        }
+        report(what + " of type " + typeName(type) + " are");
         return false;
     }
 

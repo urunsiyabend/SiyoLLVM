@@ -18,7 +18,8 @@ enum {
     SIYO_TAG_ARRAY = 5,
     SIYO_TAG_MAP = 6,
     SIYO_TAG_STRUCT = 7,
-    SIYO_TAG_EXCEPTION = 8
+    SIYO_TAG_EXCEPTION = 8,
+    SIYO_TAG_DOUBLE = 9
 };
 
 /*
@@ -171,6 +172,11 @@ SiyoStr *siyo_rt_str_concat(const SiyoStr *a, const SiyoStr *b);
 SiyoStr *siyo_rt_str_from_int(int32_t value);
 SiyoStr *siyo_rt_str_from_long(int64_t value);
 SiyoStr *siyo_rt_str_from_bool(_Bool value);
+/* Double.toString (JDK 19+): the shortest decimal that rounds back, at least
+   two digits; plain for 10^-3 <= |d| < 10^7, else 1.0E10 style; NaN,
+   Infinity, -Infinity, -0.0. print_double writes the same without allocating. */
+SiyoStr *siyo_rt_str_from_double(double value);
+void siyo_rt_print_double(double value);
 /* toString(string): s itself, or "null" for null. */
 SiyoStr *siyo_rt_str_of_string(const SiyoStr *s);
 
@@ -216,6 +222,11 @@ int32_t siyo_rt_str_compare(const SiyoStr *a, const SiyoStr *b);
 int32_t siyo_rt_parse_int(const SiyoStr *s);
 /* Long.parseLong; rejected input, null included, is NumberFormatException. */
 int64_t siyo_rt_parse_long(const SiyoStr *s);
+/* parseFloat: SiyoRuntime.safeParseDouble, Double.parseDouble with 0.0 for
+   input it rejects (Java's grammar: trimmed, f/F/d/D suffixes and hex with a
+   p exponent accepted; inf, nan and hex without p rejected); null raises the
+   NullPointerException String.trim() gives. */
+double siyo_rt_parse_float(const SiyoStr *s);
 
 /*
  * any values. An any is a pointer to a tagged heap object (a SiyoStr, a
@@ -227,6 +238,10 @@ int64_t siyo_rt_parse_long(const SiyoStr *s);
 void *siyo_rt_box_int(int32_t value);
 void *siyo_rt_box_long(int64_t value);
 void *siyo_rt_box_bool(_Bool value);
+/* A boxed float (tag SIYO_TAG_DOUBLE, java.lang.Double): value holds its IEEE
+   754 bits. Equal (Objects.equals) and hashed as Double: bitwise after every
+   NaN is made the canonical NaN, so NaN equals NaN and 0.0 is not -0.0. */
+void *siyo_rt_box_double(double value);
 /*
  * Checked unboxing, as the JVM backend's checkcast + intValue(): a value of
  * another type raises java.lang.ClassCastException with HotSpot's message,
@@ -257,6 +272,15 @@ _Bool siyo_rt_unbox_bool_field(const void *value);
    ends 'because the return value of "codeanalysis.SiyoMap.get(Object)" is
    null'; the _str forms name get(String), the overload the binder picks for
    a string key in m.get(k). */
+/* Number.doubleValue() of an any read as a float: a boxed int or long
+   converts, a boxed float is itself, any other value is a
+   ClassCastException to java.lang.Number, null a NullPointerException whose
+   message names doubleValue (and, for the _field and _map_get forms, where
+   the null came from, as for the int forms). */
+double siyo_rt_unbox_double(const void *value);
+double siyo_rt_unbox_double_field(const void *value);
+double siyo_rt_unbox_double_map_get(const void *value);
+double siyo_rt_unbox_double_map_get_str(const void *value);
 int32_t siyo_rt_unbox_int_map_get(const void *value);
 int32_t siyo_rt_unbox_int_map_get_str(const void *value);
 _Bool siyo_rt_unbox_bool_map_get(const void *value);

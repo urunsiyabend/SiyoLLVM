@@ -101,10 +101,11 @@ class MainTest {
 
     @Test
     void unsupportedProgramReportsAndWritesNothing() throws Exception {
-        Path file = source("bad.siyo", "fn main() {\n  println(1.5)\n  mut a = #{1}\n}");
+        Path file = source("bad.siyo", "fn main() {\n  mut x = [1] push(x, 1.5)\n  mut a = #{1}\n}");
         Path ll = dir.resolve("bad.ll");
         assertEquals(1, run("emit-llvm", file.toString(), "-o", ll.toString()));
-        assertEquals("bad.siyo(2, 11): [llvm] float values are not supported by SiyoLLVM\n"
+        assertEquals("bad.siyo(2, 15): [llvm] push() of a float onto an array not known to hold floats or any values"
+                + " is not supported by SiyoLLVM\n"
                 + "bad.siyo(3, 11): [llvm] sets are not supported by SiyoLLVM\n", stderr());
         assertFalse(Files.exists(ll));
         assertEquals("", stdout());
@@ -150,9 +151,9 @@ class MainTest {
 
     @Test
     void buildReportsDiagnosticsBeforeLookingForClang() throws Exception {
-        Path file = source("bad.siyo", "fn main() { println(1.5) }");
+        Path file = source("bad.siyo", "fn main() { println(#{1}) }");
         assertEquals(1, run(Map.of("PATH", dir.toString()), "build", file.toString()));
-        assertTrue(stderr().contains("[llvm] float values"), stderr());
+        assertTrue(stderr().contains("[llvm] sets are"), stderr());
         assertFalse(stderr().contains("clang"), stderr());
     }
 

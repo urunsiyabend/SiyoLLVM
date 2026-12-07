@@ -9,6 +9,9 @@ import java.util.Set;
  * {@code siyo_program} on a thread with a 16 MiB stack, and sets
  * {@code siyo_rt_stack_limit} before it does.
  *
+ * <p>A float is an LLVM {@code double}; boxed into an {@code any} it is a
+ * {@code SiyoBox} with tag 9 holding its bits.
+ *
  * <p>A Siyo string is a pointer to the runtime's {@code SiyoStr},
  * {@code { i32 tag, i32 utf16 length, i64 byte length, ptr data, ptr buffer }}
  * (the buffer is null for a literal), or null for Siyo's null. An {@code any}
@@ -35,6 +38,7 @@ final class RuntimeIr {
                 declare void @siyo_rt_print_int(i32)
                 declare void @siyo_rt_print_long(i64)
                 declare void @siyo_rt_print_bool(i1 zeroext)
+                declare void @siyo_rt_print_double(double)
                 declare void @siyo_rt_print_str(ptr)
                 declare void @siyo_rt_print_newline()
                 declare zeroext i1 @siyo_rt_str_eq(ptr, ptr)
@@ -42,6 +46,7 @@ final class RuntimeIr {
                 declare ptr @siyo_rt_str_from_int(i32)
                 declare ptr @siyo_rt_str_from_long(i64)
                 declare ptr @siyo_rt_str_from_bool(i1 zeroext)
+                declare ptr @siyo_rt_str_from_double(double)
                 declare ptr @siyo_rt_str_of_string(ptr)
                 declare i32 @siyo_rt_str_len(ptr)
                 declare ptr @siyo_rt_str_substring(ptr, i32, i32)
@@ -60,9 +65,15 @@ final class RuntimeIr {
                 declare ptr @siyo_rt_str_split(ptr, ptr)
                 declare i32 @siyo_rt_parse_int(ptr)
                 declare i64 @siyo_rt_parse_long(ptr)
+                declare double @siyo_rt_parse_float(ptr)
                 declare ptr @siyo_rt_box_int(i32)
                 declare ptr @siyo_rt_box_long(i64)
                 declare ptr @siyo_rt_box_bool(i1 zeroext)
+                declare ptr @siyo_rt_box_double(double)
+                declare double @siyo_rt_unbox_double(ptr)
+                declare double @siyo_rt_unbox_double_field(ptr)
+                declare double @siyo_rt_unbox_double_map_get(ptr)
+                declare double @siyo_rt_unbox_double_map_get_str(ptr)
                 declare i32 @siyo_rt_unbox_int(ptr)
                 declare i64 @siyo_rt_unbox_long(ptr)
                 declare zeroext i1 @siyo_rt_unbox_bool(ptr)
@@ -148,7 +159,7 @@ final class RuntimeIr {
             "@siyo_rt_str_len", "@siyo_rt_str_substring", "@siyo_rt_str_index_of", "@siyo_rt_str_contains",
             "@siyo_rt_str_starts_with", "@siyo_rt_str_ends_with", "@siyo_rt_str_replace", "@siyo_rt_str_trim",
             "@siyo_rt_str_to_upper", "@siyo_rt_str_to_lower", "@siyo_rt_chr", "@siyo_rt_ord",
-            "@siyo_rt_str_compare", "@siyo_rt_parse_long", "@siyo_rt_str_char_at", "@siyo_rt_str_split",
+            "@siyo_rt_str_compare", "@siyo_rt_parse_long", "@siyo_rt_parse_float", "@siyo_rt_str_char_at", "@siyo_rt_str_split",
             "@siyo_rt_unbox_int", "@siyo_rt_unbox_long", "@siyo_rt_unbox_bool", "@siyo_rt_cast_str",
             "@siyo_rt_cast_array", "@siyo_rt_array_push", "@siyo_rt_array_get", "@siyo_rt_array_set",
             "@siyo_rt_array_pop", "@siyo_rt_array_remove_at", "@siyo_rt_array_len",
@@ -158,6 +169,8 @@ final class RuntimeIr {
             "@siyo_rt_map_keys", "@siyo_rt_cast_map", "@siyo_rt_unbox_int_map_get", "@siyo_rt_unbox_int_map_get_str",
             "@siyo_rt_any_len", "@siyo_rt_iterable",
             "@siyo_rt_unbox_bool_map_get", "@siyo_rt_unbox_bool_map_get_str",
+            "@siyo_rt_unbox_double", "@siyo_rt_unbox_double_field", "@siyo_rt_unbox_double_map_get",
+            "@siyo_rt_unbox_double_map_get_str",
             "@siyo_rt_io_read_file", "@siyo_rt_io_read_lines", "@siyo_rt_io_write_file", "@siyo_rt_io_append_file",
             "@siyo_rt_io_exists", "@siyo_rt_io_is_file", "@siyo_rt_io_is_dir", "@siyo_rt_io_mkdir",
             "@siyo_rt_io_delete", "@siyo_rt_io_list_dir", "@siyo_rt_os_env");

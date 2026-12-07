@@ -32,11 +32,11 @@ class RuntimeIrTest {
 
     /** Declared functions that never record a pending exception (fatal errors end the process instead). */
     private static final Set<String> NEVER_RAISE = Set.of(
-            "@siyo_rt_print_int", "@siyo_rt_print_long", "@siyo_rt_print_bool", "@siyo_rt_print_str",
+            "@siyo_rt_print_int", "@siyo_rt_print_long", "@siyo_rt_print_bool", "@siyo_rt_print_double", "@siyo_rt_print_str",
             "@siyo_rt_print_newline", "@siyo_rt_print_any",
             "@siyo_rt_str_eq", "@siyo_rt_str_concat", "@siyo_rt_str_from_int", "@siyo_rt_str_from_long",
-            "@siyo_rt_str_from_bool", "@siyo_rt_str_of_string", "@siyo_rt_parse_int",
-            "@siyo_rt_box_int", "@siyo_rt_box_long", "@siyo_rt_box_bool", "@siyo_rt_array_new", "@siyo_rt_array_append", "@siyo_rt_range",
+            "@siyo_rt_str_from_bool", "@siyo_rt_str_from_double", "@siyo_rt_str_of_string", "@siyo_rt_parse_int",
+            "@siyo_rt_box_int", "@siyo_rt_box_long", "@siyo_rt_box_bool", "@siyo_rt_box_double", "@siyo_rt_array_new", "@siyo_rt_array_append", "@siyo_rt_range",
             "@siyo_rt_any_to_string", "@siyo_rt_any_equals",
             "@siyo_rt_struct_new", "@siyo_rt_struct_init", "@siyo_rt_type_name",
             "@siyo_rt_map_new", "@siyo_rt_map_insert", "@siyo_rt_map_len",

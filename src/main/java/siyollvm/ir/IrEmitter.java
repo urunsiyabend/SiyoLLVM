@@ -60,8 +60,13 @@ import java.util.Map;
  * undefined), shift counts are masked, and falling off the end of a
  * value-returning function returns the type's default.
  *
+ * <p>A float is an LLVM {@code double}, with Java's double semantics: plain
+ * {@code fadd}/{@code fsub}/{@code fmul}/{@code fdiv}/{@code frem} with no
+ * fast-math flags, an int or long operand widened by {@code sitofp}, and the
+ * JVM backend's DCMPG comparisons (see {@code floating}).
+ *
  * <p>A value of static type {@code any} ({@code Object}) is a {@code ptr} to
- * a tagged heap object or null: a string as it is, an int, long or bool boxed
+ * a tagged heap object or null: a string as it is, an int, long, float or bool boxed
  * by the runtime. Where the binder lets an {@code any} meet a declared type
  * (declaration, assignment, argument, return) the value is boxed, or unboxed
  * and cast with the runtime's check, as the JVM backend's checkcast does.
@@ -688,6 +693,9 @@ public final class IrEmitter {
         if (type == Boolean.class) {
             return new Value(raisingCall("call zeroext i1 @siyo_rt_unbox_bool_field(ptr " + item.ref() + ")"), Boolean.class);
         }
+        if (type == Double.class) {
+            return new Value(raisingCall("call double @siyo_rt_unbox_double_field(ptr " + item.ref() + ")"), Double.class);
+        }
         // An erased read keeps its origin for a later unbox (p.x + 1).
         if (type == Object.class) return new Value(item.ref(), Object.class, "field");
         return coerce(item, type);
@@ -717,6 +725,8 @@ public final class IrEmitter {
             case Integer i -> new Value(i.toString(), Integer.class);
             case Long l -> new Value(l.toString(), Long.class);
             case Boolean b -> new Value(b.toString(), Boolean.class);
+            // The exact bits, as LLVM's hexadecimal form (NaN, infinities and -0.0 included).
+            case Double d -> new Value(String.format("0x%016X", Double.doubleToRawLongBits(d)), Double.class);
             case String s -> new Value(_strings.nameOf(s), String.class);
             case null -> new Value("null", Object.class);
             default -> throw unsupported(value.getClass().getSimpleName() + " literal");
@@ -726,6 +736,14 @@ public final class IrEmitter {
     private Value unary(BoundUnaryExpression unary) {
         Value operand = expression(unary.getOperand());
         String type = LlvmTypes.of(operand.type());
+        if (operand.type() == Double.class) {
+            // DNEG flips the sign only: -(0.0) is -0.0 and -NaN is NaN.
+            return switch (unary.getOperator().getType()) {
+                case Identity -> operand;
+                case Negation -> new Value(instruction("fneg double " + operand.ref()), Double.class);
+                default -> throw unsupported("unary operator " + unary.getOperator().getType() + " on float");
+            };
+        }
         return switch (unary.getOperator().getType()) {
             case Identity -> requireType(operand, Integer.class);
             case Negation -> new Value(instruction("sub " + type + " 0, " + requireType(operand, Integer.class).ref()), Integer.class);
@@ -814,11 +832,12 @@ public final class IrEmitter {
         BoundBinaryOperatorType op = binary.getOperator().getType();
         if (op == BoundBinaryOperatorType.Equals || op == BoundBinaryOperatorType.NotEquals) return null;
         Class<?> known = left == Object.class ? right : right == Object.class ? left : null;
-        return known == Integer.class || known == Long.class ? known : null;
+        return known == Integer.class || known == Long.class || known == Double.class ? known : null;
     }
 
     /** int and long arithmetic and comparison; a mixed pair widens to long. */
     private Value numeric(BoundBinaryOperatorType op, Value left, Value right) {
+        if (left.type() == Double.class || right.type() == Double.class) return floating(op, left, right);
         Class<?> type = left.type() == Long.class || right.type() == Long.class ? Long.class : Integer.class;
         left = coerce(left, type);
         right = coerce(right, type);
@@ -844,6 +863,38 @@ public final class IrEmitter {
             case GreaterOrEqualsThen -> compare("sge", t, l, r);
             default -> throw unsupported("integer operator " + op);
         };
+    }
+
+    /**
+     * float arithmetic and comparison, the other operand widened (I2D, L2D)
+     * first. No fast-math flags, so nothing is reassociated or contracted;
+     * frem is C's fmod, as DREM is. The JVM backend compares with DCMPG, which
+     * gives 1 when either side is NaN, then branches on the result: so
+     * {@code >} and {@code >=} hold for a NaN operand (unordered-or-greater),
+     * {@code <}, {@code <=} and {@code ==} do not, and {@code !=} does.
+     */
+    private Value floating(BoundBinaryOperatorType op, Value left, Value right) {
+        String l = coerce(left, Double.class).ref();
+        String r = coerce(right, Double.class).ref();
+        String arithmetic = switch (op) {
+            case Addition -> "fadd";
+            case Subtraction -> "fsub";
+            case Multiplication -> "fmul";
+            case Division -> "fdiv";
+            case Modulo -> "frem";
+            default -> null;
+        };
+        if (arithmetic != null) return new Value(instruction(arithmetic + " double " + l + ", " + r), Double.class);
+        String predicate = switch (op) {
+            case Equals -> "oeq";
+            case NotEquals -> "une";
+            case LessThan -> "olt";
+            case LessOrEqualsThan -> "ole";
+            case GreaterThan -> "ugt";
+            case GreaterOrEqualsThen -> "uge";
+            default -> throw unsupported("float operator " + op);
+        };
+        return new Value(instruction("fcmp " + predicate + " double " + l + ", " + r), Boolean.class);
     }
 
     private static String intOnly(Class<?> type, BoundBinaryOperatorType op) {
@@ -912,6 +963,7 @@ public final class IrEmitter {
             String printer = type == Integer.class ? "@siyo_rt_print_int(i32 "
                     : type == Long.class ? "@siyo_rt_print_long(i64 "
                     : type == Boolean.class ? "@siyo_rt_print_bool(i1 zeroext "
+                    : type == Double.class ? "@siyo_rt_print_double(double "
                     : type == String.class ? "@siyo_rt_print_str(ptr "
                     : type == Object.class || type == SiyoArray.class || type == SiyoStruct.class
                             || type == SiyoMap.class ? "@siyo_rt_print_any(ptr "
@@ -1080,6 +1132,7 @@ public final class IrEmitter {
         RUNTIME_BUILTINS.put(BuiltinFunctions.PARSE_INT, "@siyo_rt_parse_int");
         RUNTIME_BUILTINS.put(BuiltinFunctions.TO_INT_STR, "@siyo_rt_parse_int");
         RUNTIME_BUILTINS.put(BuiltinFunctions.PARSE_LONG, "@siyo_rt_parse_long");
+        RUNTIME_BUILTINS.put(BuiltinFunctions.PARSE_FLOAT, "@siyo_rt_parse_float");
         RUNTIME_BUILTINS.put(BuiltinFunctions.RANGE, "@siyo_rt_range");
         RUNTIME_BUILTINS.put(BuiltinFunctions.SPLIT, "@siyo_rt_str_split");
     }
@@ -1151,6 +1204,8 @@ public final class IrEmitter {
             call = "call ptr @siyo_rt_str_from_long(i64 ";
         } else if (value.type() == Boolean.class) {
             call = "call ptr @siyo_rt_str_from_bool(i1 zeroext ";
+        } else if (value.type() == Double.class) {
+            call = "call ptr @siyo_rt_str_from_double(double ";
         } else if (value.type() == Object.class || value.type() == SiyoArray.class || value.type() == SiyoStruct.class
                 || value.type() == SiyoMap.class) {
             call = "call ptr @siyo_rt_any_to_string(ptr ";
@@ -1171,10 +1226,15 @@ public final class IrEmitter {
         if (from == Integer.class && to == Long.class) {
             return new Value(instruction("sext i32 " + value.ref() + " to i64"), Long.class);
         }
+        if ((from == Integer.class || from == Long.class) && to == Double.class) {
+            // I2D is exact; L2D rounds to nearest, as sitofp does.
+            return new Value(instruction("sitofp " + LlvmTypes.of(from) + " " + value.ref() + " to double"), Double.class);
+        }
         if (to == Object.class) {
             String box = from == Integer.class ? "call ptr @siyo_rt_box_int(i32 "
                     : from == Long.class ? "call ptr @siyo_rt_box_long(i64 "
                     : from == Boolean.class ? "call ptr @siyo_rt_box_bool(i1 zeroext "
+                    : from == Double.class ? "call ptr @siyo_rt_box_double(double "
                     : null;
             if (from == String.class || from == SiyoArray.class || from == SiyoStruct.class || from == SiyoMap.class) {
                 return new Value(value.ref(), Object.class);
@@ -1212,6 +1272,7 @@ public final class IrEmitter {
         String cast = to == Integer.class ? "call i32 @siyo_rt_unbox_int" + origin + "(ptr "
                 : to == Long.class ? "call i64 @siyo_rt_unbox_long(ptr "
                 : to == Boolean.class ? "call zeroext i1 @siyo_rt_unbox_bool" + origin + "(ptr "
+                : to == Double.class ? "call double @siyo_rt_unbox_double" + origin + "(ptr "
                 : to == String.class ? "call ptr @siyo_rt_cast_str(ptr "
                 : to == SiyoArray.class ? "call ptr @siyo_rt_cast_array(ptr "
                 : to == SiyoStruct.class ? "call ptr @siyo_rt_cast_struct(ptr "

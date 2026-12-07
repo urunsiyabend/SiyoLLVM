@@ -203,6 +203,175 @@ SiyoStr *siyo_rt_str_of_string(const SiyoStr *s) {
     return (SiyoStr *)s;
 }
 
+/* --- floats ---------------------------------------------------------------- */
+
+/*
+ * The runtime does no floating-point arithmetic of its own: a double is
+ * handled through its IEEE 754 bits, and decimal conversion is left to libc's
+ * correctly rounded snprintf("%.*e") and strtod (glibc's are exact). So no
+ * result here depends on how clang optimises or contracts FP operations.
+ */
+static uint64_t siyo_rt_bits_of(double d) {
+    uint64_t bits;
+    memcpy(&bits, &d, sizeof bits);
+    return bits;
+}
+
+static double siyo_rt_double_of(uint64_t bits) {
+    double d;
+    memcpy(&d, &bits, sizeof d);
+    return d;
+}
+
+#define SIYO_RT_SIGN_BIT (UINT64_C(1) << 63)
+#define SIYO_RT_INFINITY_BITS UINT64_C(0x7ff0000000000000)
+
+/* Double.equals and Double.hashCode compare doubleToLongBits: every NaN is the canonical one. */
+static uint64_t siyo_rt_canonical_bits(uint64_t bits) {
+    return (bits & ~SIYO_RT_SIGN_BIT) > SIYO_RT_INFINITY_BITS ? UINT64_C(0x7ff8000000000000) : bits;
+}
+
+static const uint64_t siyo_rt_pow10[20] = {
+    UINT64_C(1), UINT64_C(10), UINT64_C(100), UINT64_C(1000), UINT64_C(10000), UINT64_C(100000),
+    UINT64_C(1000000), UINT64_C(10000000), UINT64_C(100000000), UINT64_C(1000000000),
+    UINT64_C(10000000000), UINT64_C(100000000000), UINT64_C(1000000000000), UINT64_C(10000000000000),
+    UINT64_C(100000000000000), UINT64_C(1000000000000000), UINT64_C(10000000000000000),
+    UINT64_C(100000000000000000), UINT64_C(1000000000000000000), UINT64_C(10000000000000000000)
+};
+
+/* The bits of the double c * 10^q rounds to (strtod: round to nearest, ties to even). The text has
+   no radix character, so the locale cannot change it. */
+static uint64_t siyo_rt_decimal_bits(uint64_t c, int q) {
+    char text[48];
+    snprintf(text, sizeof text, "%llue%d", (unsigned long long)c, q);
+    return siyo_rt_bits_of(strtod(text, NULL));
+}
+
+/*
+ * The decimal nearest to the positive finite double with bits mag among those
+ * of p significant digits, as c * 10^q with 10^(p-1) <= c < 10^p: snprintf's
+ * "%.*e" is correctly rounded (ties to even). Its radix character may depend
+ * on the locale, so only the digits and the exponent are read.
+ */
+static void siyo_rt_nearest_decimal(uint64_t mag, int p, uint64_t *c, int *q) {
+    char text[48];
+    snprintf(text, sizeof text, "%.*e", p - 1, siyo_rt_double_of(mag));
+    uint64_t digits = 0;
+    const char *s = text;
+    for (; *s != 'e' && *s != 'E' && *s != '\0'; s++) {
+        if (*s >= '0' && *s <= '9') digits = digits * 10 + (uint64_t)(*s - '0');
+    }
+    *c = digits;
+    *q = (int)strtol(*s != '\0' ? s + 1 : s, NULL, 10) - (p - 1);
+}
+
+/*
+ * Double.toString (JDK 19 and later) into out (at most 26 bytes, no NUL); the
+ * length is returned. Its specification: let R be the decimals that round to
+ * the value and p the fewest digits any of them has; T is R's decimals of
+ * length p, or of length 1 or 2 when p is 1 (every 1-digit decimal is also a
+ * 2-digit one, so T is R's 2-digit decimals). The one of T closest to the
+ * value is chosen, the even one on a tie. For each length from 2 up, the
+ * nearest decimal of that length is tried; when it does not round back, the
+ * nearest one on the value's other side still may, as the rounding interval
+ * of a power of two is narrower below it than above. 17 digits always round
+ * back. The chosen decimal is written plain for 10^-3 <= d < 10^7, otherwise
+ * in computerized scientific notation (1.0E10, 4.9E-324), with at least one
+ * digit after the point.
+ */
+static int siyo_rt_format_double(double value, char *out) {
+    uint64_t bits = siyo_rt_bits_of(value);
+    uint64_t mag = bits & ~SIYO_RT_SIGN_BIT;
+    if (mag > SIYO_RT_INFINITY_BITS) {
+        memcpy(out, "NaN", 3);
+        return 3;
+    }
+    int n = 0;
+    if (bits & SIYO_RT_SIGN_BIT) out[n++] = '-';
+    if (mag == SIYO_RT_INFINITY_BITS) {
+        memcpy(out + n, "Infinity", 8);
+        return n + 8;
+    }
+    if (mag == 0) {
+        memcpy(out + n, "0.0", 3);
+        return n + 3;
+    }
+
+    uint64_t c = 0;
+    int q = 0;
+    for (int p = 2; p <= 17; p++) {
+        siyo_rt_nearest_decimal(mag, p, &c, &q);
+        uint64_t back = siyo_rt_decimal_bits(c, q);
+        if (back == mag) break;
+        uint64_t other = c;
+        int other_q = q;
+        if (back < mag) {
+            /* The value lies above: the next decimal up. */
+            if (++other == siyo_rt_pow10[p]) {
+                other = siyo_rt_pow10[p - 1];
+                other_q++;
+            }
+        } else if (other-- == siyo_rt_pow10[p - 1]) {
+            other = siyo_rt_pow10[p] - 1;
+            other_q--;
+        }
+        if (siyo_rt_decimal_bits(other, other_q) == mag) {
+            c = other;
+            q = other_q;
+            break;
+        }
+    }
+
+    while (c % 10 == 0) {
+        c /= 10;
+        q++;
+    }
+    char digits[20];
+    int count = snprintf(digits, sizeof digits, "%llu", (unsigned long long)c);
+    int e = q + count - 1; /* d = digits[0].digits[1..] * 10^e */
+    if (e >= -3 && e < 7) {
+        if (e >= 0) {
+            for (int i = 0; i <= e; i++) out[n++] = i < count ? digits[i] : '0';
+            out[n++] = '.';
+            if (count > e + 1) {
+                memcpy(out + n, digits + e + 1, (size_t)(count - e - 1));
+                n += count - e - 1;
+            } else {
+                out[n++] = '0';
+            }
+        } else {
+            out[n++] = '0';
+            out[n++] = '.';
+            for (int i = 0; i < -e - 1; i++) out[n++] = '0';
+            memcpy(out + n, digits, (size_t)count);
+            n += count;
+        }
+        return n;
+    }
+    out[n++] = digits[0];
+    out[n++] = '.';
+    if (count > 1) {
+        memcpy(out + n, digits + 1, (size_t)(count - 1));
+        n += count - 1;
+    } else {
+        out[n++] = '0';
+    }
+    n += snprintf(out + n, 8, "E%d", e);
+    return n;
+}
+
+SiyoStr *siyo_rt_str_from_double(double value) {
+    char text[32];
+    int len = siyo_rt_format_double(value, text);
+    return siyo_rt_str_from_bytes(text, len, len);
+}
+
+void siyo_rt_print_double(double value) {
+    char text[32];
+    int len = siyo_rt_format_double(value, text);
+    fwrite(text, 1, (size_t)len, stdout);
+}
+
 /* --- string builtins ------------------------------------------------------ */
 
 /* A raise only records the exception (see siyo_rt_raise_java), so every
@@ -1005,6 +1174,85 @@ int64_t siyo_rt_parse_long(const SiyoStr *s) {
     return value;
 }
 
+/* Digits of base 16 (hex) or 10 from b[*i] on; returns how many. */
+static int64_t siyo_rt_skip_digits(const unsigned char *b, int64_t *i, int64_t end, _Bool hex) {
+    int64_t from = *i;
+    while (*i < end && ((b[*i] >= '0' && b[*i] <= '9')
+            || (hex && ((b[*i] | 0x20) >= 'a' && (b[*i] | 0x20) <= 'f')))) {
+        (*i)++;
+    }
+    return *i - from;
+}
+
+/*
+ * Double.parseDouble's grammar (FloatingDecimal.readJavaFormatString) on
+ * b[from..end), already trimmed: an optional sign, then "Infinity", "NaN", a
+ * decimal (digits with an optional point, at least one digit, an optional
+ * exponent e/E[sign]digits) or a hexadecimal (0x/0X, hex digits with an
+ * optional point, at least one, then a required binary exponent p/P[sign]
+ * digits), each number with an optional f/F/d/D suffix. Writes what strtod
+ * reads into text (the suffix dropped); false when the input does not match.
+ */
+static _Bool siyo_rt_java_double_text(const unsigned char *b, int64_t i, int64_t end, char *text) {
+    size_t n = 0;
+    if (i < end && (b[i] == '+' || b[i] == '-')) text[n++] = (char)b[i++];
+    int64_t rest = end - i;
+    if ((rest == 8 && memcmp(b + i, "Infinity", 8) == 0) || (rest == 3 && memcmp(b + i, "NaN", 3) == 0)) {
+        memcpy(text + n, b + i, (size_t)rest);
+        text[n + (size_t)rest] = '\0';
+        return 1;
+    }
+    _Bool hex = rest >= 2 && b[i] == '0' && (b[i + 1] | 0x20) == 'x';
+    int64_t mantissa = i;
+    if (hex) i += 2;
+    int64_t digits = siyo_rt_skip_digits(b, &i, end, hex);
+    if (i < end && b[i] == '.') {
+        i++;
+        digits += siyo_rt_skip_digits(b, &i, end, hex);
+    }
+    if (digits == 0) return 0;
+    memcpy(text + n, b + mantissa, (size_t)(i - mantissa));
+    n += (size_t)(i - mantissa);
+    if (i < end && (b[i] | 0x20) == (hex ? 'p' : 'e')) {
+        int64_t exponent = i++;
+        if (i < end && (b[i] == '+' || b[i] == '-')) i++;
+        if (siyo_rt_skip_digits(b, &i, end, 0) == 0) return 0;
+        memcpy(text + n, b + exponent, (size_t)(i - exponent));
+        n += (size_t)(i - exponent);
+    } else if (hex) {
+        return 0;
+    }
+    if (i < end && ((b[i] | 0x20) == 'f' || (b[i] | 0x20) == 'd')) i++;
+    if (i != end) return 0;
+    text[n] = '\0';
+    return 1;
+}
+
+double siyo_rt_parse_float(const SiyoStr *s) {
+    if (s == NULL) {
+        SIYO_RT_STATIC_STR(message, "Cannot invoke \"String.trim()\" because \"in\" is null");
+        siyo_rt_raise_java("java.lang.NullPointerException", &message);
+        return 0;
+    }
+    /* String.trim: units up to U+0020 are single bytes in WTF-8, and no other byte is below 0x21. */
+    const unsigned char *b = (const unsigned char *)s->data;
+    int64_t from = 0;
+    int64_t end = s->len;
+    while (from < end && b[from] <= ' ') from++;
+    while (end > from && b[end - 1] <= ' ') end--;
+    char *text = siyo_rt_scratch((size_t)(end - from) + 1);
+    double value = 0;
+    if (siyo_rt_java_double_text(b, from, end, text)) {
+        /* strtod is correctly rounded, as FloatingDecimal is; the runtime never
+           calls setlocale, so its radix character is '.'. Every NaN is Double.NaN. */
+        value = strtod(text, NULL);
+        uint64_t bits = siyo_rt_bits_of(value);
+        if ((bits & ~SIYO_RT_SIGN_BIT) > SIYO_RT_INFINITY_BITS) value = siyo_rt_double_of(UINT64_C(0x7ff8000000000000));
+    }
+    free(text);
+    return value;
+}
+
 /* --- any values ------------------------------------------------------------ */
 
 static void *siyo_rt_box(uint32_t tag, int64_t value) {
@@ -1038,6 +1286,11 @@ void *siyo_rt_box_bool(_Bool value) {
     return siyo_rt_box(SIYO_TAG_BOOL, value ? 1 : 0);
 }
 
+/* Double.valueOf: a new box holding the bits (NaN's payload and -0.0's sign kept). */
+void *siyo_rt_box_double(double value) {
+    return siyo_rt_box(SIYO_TAG_DOUBLE, (int64_t)siyo_rt_bits_of(value));
+}
+
 static uint32_t siyo_rt_tag_of(const void *value) {
     return *(const uint32_t *)value;
 }
@@ -1053,6 +1306,7 @@ static const char *siyo_rt_java_class_of(const void *value) {
     case SIYO_TAG_INT: return "java.lang.Integer";
     case SIYO_TAG_LONG: return "java.lang.Long";
     case SIYO_TAG_BOOL: return "java.lang.Boolean";
+    case SIYO_TAG_DOUBLE: return "java.lang.Double";
     case SIYO_TAG_ARRAY: return "codeanalysis.SiyoArray";
     case SIYO_TAG_MAP: return "codeanalysis.SiyoMap";
     case SIYO_TAG_STRUCT: return "codeanalysis.SiyoObject";
@@ -1176,6 +1430,47 @@ _Bool siyo_rt_unbox_bool_map_get_str(const void *value) {
     return siyo_rt_unbox_bool_or(value, &message);
 }
 
+/* checkcast java/lang/Number + doubleValue(), as the JVM backend reads an any
+   as a float: a boxed int or long converts (exactly as I2D and L2D do), a
+   Double is itself, anything else is a ClassCastException to Number. */
+static double siyo_rt_unbox_double_or(const void *value, const SiyoStr *null_message) {
+    if (value == NULL) {
+        siyo_rt_raise_java("java.lang.NullPointerException", null_message);
+        return 0;
+    }
+    switch (siyo_rt_tag_of(value)) {
+    case SIYO_TAG_DOUBLE: return siyo_rt_double_of((uint64_t)siyo_rt_box_value(value));
+    case SIYO_TAG_INT:
+    case SIYO_TAG_LONG: return (double)siyo_rt_box_value(value);
+    default:
+        siyo_rt_class_cast(value, "java.lang.Number");
+        return 0;
+    }
+}
+
+double siyo_rt_unbox_double(const void *value) {
+    SIYO_RT_STATIC_STR(message, "Cannot invoke \"java.lang.Number.doubleValue()\"");
+    return siyo_rt_unbox_double_or(value, &message);
+}
+
+double siyo_rt_unbox_double_field(const void *value) {
+    SIYO_RT_STATIC_STR(message, "Cannot invoke \"java.lang.Number.doubleValue()\" because the return value of "
+            "\"java.util.Map.get(Object)\" is null");
+    return siyo_rt_unbox_double_or(value, &message);
+}
+
+double siyo_rt_unbox_double_map_get(const void *value) {
+    SIYO_RT_STATIC_STR(message, "Cannot invoke \"java.lang.Number.doubleValue()\" because the return value of "
+            "\"codeanalysis.SiyoMap.get(Object)\" is null");
+    return siyo_rt_unbox_double_or(value, &message);
+}
+
+double siyo_rt_unbox_double_map_get_str(const void *value) {
+    SIYO_RT_STATIC_STR(message, "Cannot invoke \"java.lang.Number.doubleValue()\" because the return value of "
+            "\"codeanalysis.SiyoMap.get(String)\" is null");
+    return siyo_rt_unbox_double_or(value, &message);
+}
+
 const SiyoStr *siyo_rt_cast_str(const void *value) {
     if (value != NULL && siyo_rt_tag_of(value) != SIYO_TAG_STR) {
         siyo_rt_class_cast(value, "java.lang.String");
@@ -1279,6 +1574,7 @@ SiyoStr *siyo_rt_any_to_string(const void *value) {
     case SIYO_TAG_INT:
     case SIYO_TAG_LONG: return siyo_rt_str_from_long(siyo_rt_box_value(value));
     case SIYO_TAG_BOOL: return siyo_rt_str_from_bool(siyo_rt_box_value(value) != 0);
+    case SIYO_TAG_DOUBLE: return siyo_rt_str_from_double(siyo_rt_double_of((uint64_t)siyo_rt_box_value(value)));
     case SIYO_TAG_ARRAY: return siyo_rt_array_to_string(value);
     case SIYO_TAG_STRUCT: return siyo_rt_struct_to_string(value);
     case SIYO_TAG_MAP: return siyo_rt_map_to_string(value);
@@ -1320,6 +1616,10 @@ _Bool siyo_rt_any_equals(const void *a, const void *b) {
     case SIYO_TAG_INT:
     case SIYO_TAG_LONG:
     case SIYO_TAG_BOOL: return siyo_rt_box_value(a) == siyo_rt_box_value(b);
+    /* Double.equals: NaN equals NaN, 0.0 does not equal -0.0. */
+    case SIYO_TAG_DOUBLE:
+        return siyo_rt_canonical_bits((uint64_t)siyo_rt_box_value(a))
+                == siyo_rt_canonical_bits((uint64_t)siyo_rt_box_value(b));
     case SIYO_TAG_ARRAY: return siyo_rt_array_equals(a, b);
     case SIYO_TAG_STRUCT: return siyo_rt_struct_equals(a, b);
     case SIYO_TAG_MAP: return 0; /* Object.equals: a == b was checked above */
@@ -1340,6 +1640,7 @@ void siyo_rt_print_any(const void *value) {
     case SIYO_TAG_INT:
     case SIYO_TAG_LONG: siyo_rt_print_long(siyo_rt_box_value(value)); return;
     case SIYO_TAG_BOOL: siyo_rt_print_bool(siyo_rt_box_value(value) != 0); return;
+    case SIYO_TAG_DOUBLE: siyo_rt_print_double(siyo_rt_double_of((uint64_t)siyo_rt_box_value(value))); return;
     case SIYO_TAG_ARRAY: siyo_rt_print_str(siyo_rt_array_to_string(value)); return;
     case SIYO_TAG_STRUCT: siyo_rt_print_str(siyo_rt_struct_to_string(value)); return;
     case SIYO_TAG_MAP: siyo_rt_print_str(siyo_rt_map_to_string(value)); return;
@@ -1572,7 +1873,8 @@ _Noreturn void siyo_rt_stack_overflow(void) {
  * collector need not see it. The sites: siyo_rt_to_units (units),
  * siyo_rt_str_replace's output units, SiyoBytes in decode_utf8, from_os,
  * to_os, path (normal and os bytes, os copied to a NOSCAN block), read_text,
- * read_file, write, os_env and os_cwd, and io_list_dir's names (C strings).
+ * read_file, write, os_env and os_cwd, io_list_dir's names (C strings), and
+ * parse_float's text for strtod (a C string).
  * The UTF-16 offset index (siyo_rt_index_slot, siyo_rt_index_reserve, freed
  * by siyo_rt_index_clear) is malloc'd too: byte offsets, and header and data
  * addresses it only compares, never follows. It keeps no string alive, and
@@ -2249,6 +2551,7 @@ static uint32_t siyo_rt_any_hash(const void *value) {
     case SIYO_TAG_INT:
     case SIYO_TAG_LONG:
     case SIYO_TAG_BOOL: return siyo_rt_mix((uint64_t)siyo_rt_box_value(value) * 8 + tag);
+    case SIYO_TAG_DOUBLE: return siyo_rt_mix(siyo_rt_canonical_bits((uint64_t)siyo_rt_box_value(value)) ^ tag);
     case SIYO_TAG_ARRAY: {
         const SiyoArray *a = value;
         siyo_rt_check_stack();

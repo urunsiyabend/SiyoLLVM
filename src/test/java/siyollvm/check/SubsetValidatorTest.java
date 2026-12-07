@@ -58,17 +58,11 @@ class SubsetValidatorTest {
 
     @ParameterizedTest(name = "{1}")
     @CsvSource(delimiter = '|', textBlock = """
-            fn main() { mut d = 1.5 println(d) }                            | float values are
-            fn main() { println("a" + 1.5) }                                | float values are
-            fn main() { println("d=${1.5}") }                               | float values are
-            fn main() { println(toString(1.5)) }                            | float values are
-            fn main() { mut a = [1.5, 2.5] println(a) }                     | float values are
             fn main() { mut m = #{1} println(m) }                           | sets are
             fn main() { mut f = fn(x: int) -> int { x } println(f(1)) }     | lambdas are
             fn main() { println(len(5)) }                                   | len() on int is
             fn main() { println(len(true)) }                                | len() on bool is
             fn main() { println(toInt(2.5)) }                               | the builtin toInt() is
-            fn main() { println(parseFloat("1.5")) }                        | the builtin parseFloat() is
             fn main() -> int { return 1 }                                    | entry points returning a value are
             fn init() -> int { return 1 } fn main() { }                      | entry points returning a value are
             """)
@@ -116,7 +110,48 @@ class SubsetValidatorTest {
 
     @Test
     void unsupportedArgumentOfAStringBuiltinIsRejected() {
-        assertRejected("fn main() { println(contains(\"a\", toString(1.5))) }", "float values are");
+        assertRejected("fn main() { println(contains(\"a\", toString(#{1}))) }", "sets are");
+    }
+
+    // float is Java's double: literals, arithmetic and comparison (an int or
+    // long operand widens), unary minus, the binder's widenings, any values
+    // (boxed Double, unboxed through Number), parseFloat, and every container.
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiter = '|', quoteCharacter = '`', textBlock = """
+            fn main() { mut d = 1.5 println(d) }
+            fn main() { println("a" + 1.5) }
+            fn main() { println("d=${1.5}") }
+            fn main() { println(toString(1.5)) }
+            fn main() { mut a = [1.5, 2.5] println(a) }
+            fn main() { mut d = 1.5 d += 1 d *= 2L println(-d + +d) }
+            fn main() { println(1 + 2.5 - 7L / 2.0 % 3.5 * 2) }
+            fn main() { imut n = 0.0 / 0.0 println(n == n) println(n != n && n < 1 && n <= 1L && n > 1.0 && n >= 2) }
+            fn main() { mut f: float = 3 mut g: float = 3L println(f + g) }
+            fn half(x: float) -> float { return x / 2 } fn three() -> float { return 3 } fn main() { println(half(5) + three()) }
+            fn main() { mut a: any = 1.5 imut f: float = a println(a + 1.0) println(1.0 < a) println(a == f) }
+            fn main() { println(parseFloat("1.5") + parseFloat(" 2e3 ")) }
+            fn main() { mut a: any = "1.5" println(parseFloat(a)) }
+            fn main() { imut x = try { 1.5 } catch e { 2.5 } println(x) }
+            fn main() { mut m: Map<string, float> = {"a": 1} m["b"] = 2 m["a"] += 0.5 println(m) }
+            fn main() { mut xs: float[] = [] push(xs, 1) println(pop(xs) + xs[0] + len(xs)) }
+            mut g: float = 1 fn main() { g += 0.5 println(g) }
+            """)
+    void floatsAreSupported(String source) {
+        assertEquals(List.of(), validate(source));
+    }
+
+    // The reference runs push(int[], 1.5), leaving a Double in an int array;
+    // assigning or returning a float as an any fails its verifier.
+    @ParameterizedTest(name = "{1}")
+    @CsvSource(delimiter = '|', textBlock = """
+            fn main() { mut xs: int[] = [1] push(xs, 1.5) }                      | push() of a float onto an array not known to hold floats or any values is
+            fn main() { mut xs = ["a"] push(xs, 1.5) }                           | push() of a float onto an array not known to hold floats or any values is
+            fn f(xs: int[]) { push(xs, 1.5) } fn main() { }                      | push() of a float onto an array not known to hold floats or any values is
+            fn main() { mut a: any = "s" a = 1.5 println(a) }                    | assignments of float to any are
+            fn f() -> any { return 1.5 } fn main() { println(f()) }              | returning float from a function returning any is
+            """)
+    void unsupportedFloatConstructsAreRejected(String source, String construct) {
+        assertRejected(source, construct);
     }
 
     @ParameterizedTest(name = "{0}")
@@ -126,6 +161,10 @@ class SubsetValidatorTest {
             fn main() { try { throw 1 } catch e: int { println(e + 1) } }
             fn main() { try { throw 2L } catch e: long { println(e) } }
             fn main() { try { throw true } catch e: bool { println(!e) } }
+            fn main() { try { throw 1.5 } catch e: float { println(e) } }
+            fn main() { throw [1.5] }
+            fn main() { try { println(1) } catch e: float { println(1) } }
+            fn main() { imut x = try { 1 } catch e: float { 2 } println(x) }
             fn main() { try { throw null } catch e: any { println(e) } }
             fn main() { mut a: any = 3 throw a }
             fn main() { error("E1") }
@@ -144,13 +183,10 @@ class SubsetValidatorTest {
     @CsvSource(delimiter = '|', textBlock = """
             fn main() { try { mut a = #{1} } catch e { println(e) } }              | sets are
             fn main() { try { println(1) } catch e { mut a = #{1} } }              | sets are
-            fn main() { try { try { println(1) } catch e { mut d = 1.5 } } catch e { } } | float values are
-            fn main() { throw 1.5 }                                                | float values are
-            fn main() { throw [1.5] }                                              | float values are
-            fn main() { error(toString(1.5)) }                                     | float values are
-            fn main() { try { println(1) } catch e: float { println(1) } }         | float values are
-            fn main() { imut x = try { 1 } catch e: float { 2 } println(x) }      | float values are
-            fn main() { imut x = try { 1.5 } catch e { 2.5 } println(x) }          | float values are
+            fn main() { try { try { println(1) } catch e { mut d = #{1} } } catch e { } } | sets are
+            fn main() { throw #{1} }                                               | sets are
+            fn main() { throw [#{1}] }                                             | sets are
+            fn main() { error(toString(#{1})) }                                    | sets are
             """)
     void unsupportedExceptionConstructsAreRejected(String source, String construct) {
         assertRejected(source, construct);
@@ -233,6 +269,7 @@ class SubsetValidatorTest {
             fn f(x: string) -> bool { return x == null } fn main() { println(f("a")) }
             fn main() { imut s: string = null println(s) println(null) }
             fn f(x: any) -> any { return x } fn main() { println(f(null) == null) }
+            fn main() { mut x: any = 1.5 println(x) }
             """)
     void anyValuesAreSupported(String source) {
         assertEquals(List.of(), validate(source));
@@ -245,7 +282,6 @@ class SubsetValidatorTest {
 
     @ParameterizedTest(name = "{1}")
     @CsvSource(delimiter = '|', textBlock = """
-            fn main() { mut x: any = 1.5 println(x) }                          | float values are
             fn main() { mut a: any = "s" println(a < "b") }                    | operator LessThan on any and string is
             fn main() { mut a: any = "s" println("a" >= a) }                   | operator GreaterOrEqualsThen on string and any is
             fn main() { mut a: any = 1 a += 1 println(a) }                     | assignments of int to any are
@@ -334,10 +370,7 @@ class SubsetValidatorTest {
             fn main() { mut xs = [3, 1] println(reduce(xs, fn(a: int, b: int) -> int { return a + b }, 0)) } | the builtin reduce() is
             fn main() { mut xs = [3, 1] forEach(xs, fn(a: int) { println(a) }) }                     | the builtin forEach() is
             fn main() { mut xs = [1] println(xs[0] + len(xs[0])) }                                  | len() on int is
-            fn main() { mut f = [1.5] println(len(f)) }                                             | float values are
-            fn main() { mut xs: float[] = [] push(xs, 1.5) }                                        | float values are
-            fn main() { mut xs: float[] = [] println(pop(xs)) }                                     | float values are
-            fn main() { mut xs: float[] = [] println(xs[0]) }                                       | float values are
+            fn main() { mut xs: int[] = [1] push(xs, 1.5) }                                         | push() of a float onto an array not known to hold floats or any values is
             """)
     void unsupportedArrayConstructsAreRejected(String source, String construct) {
         assertRejected(source, construct);
@@ -407,6 +440,8 @@ class SubsetValidatorTest {
             struct P { x: int } fn main() { println(typeName(P { x: 1 })) println(typeName(1)) }
             struct P { x: int } fn main() { try { throw P { x: 1 } } catch e: P { println(e.x) } }
             struct P { x: int } mut g: P = null fn main() { println(g == null) }
+            struct P { f: float } fn main() { imut p = P { f: 1.5 } println(p) }
+            struct P { f: float } fn main() { imut p = P { f: 1 } p.f = 2 println(p.f) }
             """)
     void structsAreSupported(String source) {
         assertEquals(List.of(), validate(source));
@@ -414,8 +449,6 @@ class SubsetValidatorTest {
 
     @ParameterizedTest(name = "{1}")
     @CsvSource(delimiter = '|', textBlock = """
-            struct P { f: float } fn main() { imut p = P { f: 1.5 } println(p) }      | float values are
-            struct P { f: float } fn main() { imut p = P { f: 1.5 } println(p.f) }    | float values are
             struct P { x: int } fn main() { imut p = P { x: 1 } println(len(p)) }     | len() on struct is
             struct P { m: any } fn main() { imut p = P { m: null } p.m = #{1} }      | sets are
             """)
@@ -439,7 +472,7 @@ class SubsetValidatorTest {
 
     @ParameterizedTest(name = "{1}")
     @CsvSource(delimiter = '|', textBlock = """
-            struct P { x: int } impl P { fn f(self, d: float) { } } fn main() { println(1) }       | parameters of type float are
+            struct P { x: int } impl P { fn f(self, d: fn(int) -> int) { } } fn main() { println(1) } | parameters of type closure are
             struct P { x: int } impl P { fn m(self) { mut a = #{1} } } fn main() { println(1) }     | sets are
             """)
     void unsupportedCodeInImplMethodsIsRejected(String source, String construct) {
@@ -462,8 +495,8 @@ class SubsetValidatorTest {
 
     @Test
     void unsupportedCodeAfterReturnIsRejected() {
-        assertRejected("fn f() -> int {\n  return 1\n  mut d = 2.5\n  return 2\n}\nfn main() { println(f()) }",
-                "float values are");
+        assertRejected("fn f() -> int {\n  return 1\n  mut d = #{2}\n  return 2\n}\nfn main() { println(f()) }",
+                "sets are");
     }
 
     @Test
@@ -478,17 +511,17 @@ class SubsetValidatorTest {
 
     @Test
     void unsupportedGlobalInitialiserIsRejected() {
-        assertRejected("mut d = 1.5\nfn main() { println(1) }", "float values are");
+        assertRejected("mut d = #{1}\nfn main() { println(1) }", "sets are");
     }
 
     @Test
     void unsupportedParameterTypeIsRejected() {
-        assertRejected("fn f(x: float) { }\nfn main() { println(1) }", "parameters of type float are");
+        assertRejected("fn f(x: fn(int) -> int) { }\nfn main() { println(1) }", "parameters of type closure are");
     }
 
     @Test
     void everyViolationIsReportedWithItsLine() {
-        List<SourceDiagnostic> diagnostics = validate("fn main() {\n  mut a = 1.5\n  mut b = #{1}\n}");
+        List<SourceDiagnostic> diagnostics = validate("fn main() {\n  mut a = #{2}\n  mut b = #{1}\n}");
         assertEquals(2, diagnostics.size(), diagnostics.toString());
         assertEquals(2, diagnostics.get(0).line());
         assertEquals(3, diagnostics.get(1).line());
@@ -551,14 +584,14 @@ class SubsetValidatorTest {
 
     @Test
     void importsAreAcceptedAndModuleCodeIsCheckedInItsOwnFile(@TempDir java.nio.file.Path dir) throws Exception {
-        java.nio.file.Files.writeString(dir.resolve("m.siyo"), "fn ok(x: int) -> int { x }\nfn f() {\n  println(1.5)\n}\n");
+        java.nio.file.Files.writeString(dir.resolve("m.siyo"), "fn ok(x: int) -> int { x }\nfn f() {\n  println(#{1})\n}\n");
         java.nio.file.Path main = dir.resolve("main.siyo");
         java.nio.file.Files.writeString(main, "import \"m\"\nimport \"m\" as mm\nfn main() { println(m.ok(1) + mm.ok(2)) }\n");
         FrontendResult result = Frontend.analyze("main.siyo", main, java.nio.file.Files.readString(main));
         assertTrue(result.diagnostics().isEmpty(), result.diagnostics().toString());
         List<SourceDiagnostic> diagnostics = SubsetValidator.validate(result.program());
         assertEquals(1, diagnostics.size(), diagnostics.toString());
-        assertEquals("m.siyo(3, 11): [llvm] float values are not supported by SiyoLLVM", diagnostics.get(0).format());
+        assertEquals("m.siyo(3, 11): [llvm] sets are not supported by SiyoLLVM", diagnostics.get(0).format());
     }
 
     @Test

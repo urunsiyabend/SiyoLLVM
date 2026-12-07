@@ -5,6 +5,7 @@ import siyollvm.check.SubsetValidator;
 import siyollvm.frontend.Frontend;
 import siyollvm.frontend.FrontendResult;
 
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -23,6 +24,29 @@ class IrEmitterTest {
         String ir = IrEmitter.emit(result.program());
         IrStructure.assertWellFormed(ir);
         return ir;
+    }
+
+    // DCMPG makes > and >= true on NaN (unordered-or-greater); <, <= and == are
+    // ordered, != unordered. Arithmetic carries no fast-math flags, so clang may
+    // neither contract nor reassociate it. Literals keep their exact bits.
+    @Test
+    void floatComparisonsFollowDcmpgAndArithmeticHasNoFastMathFlags() {
+        String ir = emit("fn f(a: float, b: float, i: int, l: long) {\n"
+                + "  println(a < b) println(a <= b) println(a > b) println(a >= b) println(a == b) println(a != b)\n"
+                + "  println(a + b * a - b / a % b + i + l) println(-a) println(-0.0)\n"
+                + "}\nfn main() { f(1.5, 0.1, 1, 2L) }");
+        for (String predicate : List.of("olt", "ole", "ugt", "uge", "oeq", "une")) {
+            assertEquals(1, count(ir, "fcmp " + predicate + " double "), predicate + "\n" + ir);
+        }
+        for (String op : List.of("fadd", "fsub", "fmul", "fdiv", "frem")) {
+            assertTrue(Pattern.compile("= " + op + " double %").matcher(ir).find(), op + "\n" + ir);
+        }
+        assertFalse(Pattern.compile("\\b(fast|nnan|ninf|nsz|arcp|contract|afn|reassoc)\\b").matcher(ir).find(), ir);
+        assertTrue(ir.contains("sitofp i32 "), ir);
+        assertTrue(ir.contains("sitofp i64 "), ir);
+        assertTrue(ir.contains("fneg double %"), ir);
+        assertTrue(ir.contains("0x3FF8000000000000") && ir.contains("0x3FB999999999999A"), ir);
+        assertTrue(ir.contains("fneg double 0x0000000000000000"), ir);
     }
 
     @Test

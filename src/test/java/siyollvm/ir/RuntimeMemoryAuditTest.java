@@ -35,7 +35,7 @@ class RuntimeMemoryAuditTest {
 
     /** Scratch of UTF-16 units, raw bytes or C strings only (never a heap pointer). */
     private static final Set<String> SCRATCH = Set.of("siyo_rt_bytes_reserve", "siyo_rt_io_list_dir",
-            "siyo_rt_str_replace", "siyo_rt_to_units");
+            "siyo_rt_parse_float", "siyo_rt_str_replace", "siyo_rt_to_units");
 
     /**
      * Releases scratch (or, in siyo_gc_*, the collector's bookkeeping; in siyo_rt_index_clear, the offset
@@ -43,7 +43,8 @@ class RuntimeMemoryAuditTest {
      */
     private static final Set<String> FREE = Set.of("siyo_gc_release", "siyo_gc_table_reserve",
             "siyo_rt_bytes_reserve", "siyo_rt_decode_utf8", "siyo_rt_from_os", "siyo_rt_index_clear", "siyo_rt_io_list_dir",
-            "siyo_rt_io_read_file", "siyo_rt_os_cwd", "siyo_rt_os_env", "siyo_rt_path", "siyo_rt_read_text",
+            "siyo_rt_io_read_file", "siyo_rt_os_cwd", "siyo_rt_os_env", "siyo_rt_parse_float", "siyo_rt_path",
+            "siyo_rt_read_text",
             "siyo_rt_str_index_of", "siyo_rt_str_replace", "siyo_rt_str_split", "siyo_rt_units_match",
             "siyo_rt_write");
 
