@@ -144,8 +144,8 @@ See `docs/SUBSET.md`. Updated as features land.
 
 ## Continuity notes
 
-- Status (2026-12-07): R3 published at 4f1c358. F6 `float` in progress: plan
-  `docs/superpowers/plans/2026-12-07-f6-float.md`; ledger `.superpowers/sdd/2026-12-07-f6-float/progress.md`.
+- Status (2026-12-07): F6 Task 1 (probe matrix + RED, 4836e7f) committed locally, not pushed (native gate red
+  until Tasks 2–3). Next: F6 Task 2 (core float). Ledger `.superpowers/sdd/2026-12-07-f6-float/progress.md`.
 - Local clang 19 is provided in `$SIYOLLVM_CLANG`. `mvn` on this host is a memory-bounded wrapper; run other
   probes through `python3 ~/.hermes/automation/siyollvm/bounded.py -- CMD`.
 - SDD ledgers live in `.superpowers/sdd/<plan>/progress.md` (git-ignored).
