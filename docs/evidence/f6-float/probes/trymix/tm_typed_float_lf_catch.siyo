@@ -1,0 +1,3 @@
+fn lt(b: bool) -> long { if b { throw "boom" } return 3L }
+fn main() { imut t: float = try { lt(true) } catch e { 2.5 }
+println(t) }

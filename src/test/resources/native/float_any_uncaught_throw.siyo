@@ -1,0 +1,6 @@
+// Uncaught float exception / unboxing failure (probe any/throw_uncaught.siyo): stdout flushed, the
+// exception's first stderr line, exit status 1.
+fn main() {
+    println("before")
+    throw 2.5
+}

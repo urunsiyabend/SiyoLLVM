@@ -1,0 +1,4 @@
+fn lt(b: bool) -> long { if b { throw "boom" } return 3L }
+fn main() { imut w = try { lt(false) } catch e { 2.5 }
+println(w)
+println(w + 1) }

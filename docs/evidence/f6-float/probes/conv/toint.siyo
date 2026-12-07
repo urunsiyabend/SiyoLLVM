@@ -1,0 +1,27 @@
+fn main() {
+    imut nan = 0.0 / 0.0
+    imut inf = 1.0 / 0.0
+    println(toInt(1.9))
+    println(toInt(-1.9))
+    println(toInt(0.5))
+    println(toInt(-0.5))
+    println(toInt(-0.0))
+    println(toInt(nan))
+    println(toInt(inf))
+    println(toInt(-inf))
+    println(toInt(2147483647.0))
+    println(toInt(2147483648.0))
+    println(toInt(2147483647.9))
+    println(toInt(-2147483648.0))
+    println(toInt(-2147483649.0))
+    println(toInt(-2147483648.9))
+    println(toInt(10000000000.0))
+    println(toInt(5))
+    println(toInt(5L))
+    println(toInt("42"))
+    println(toFloat(3))
+    println(toFloat(0 - 2147483647 - 1))
+    println(toDouble(7))
+    println(toFloat(3) / 2)
+    println(toInt(toFloat(7) / 2.0))
+}

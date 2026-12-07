@@ -1,0 +1,124 @@
+// float arithmetic (Java double: DADD, DSUB, DMUL, DDIV, DREM, DNEG), mixed int,
+// long and float operands (the narrower side widens, I2D/L2D, so large longs
+// round), division and remainder by zero (no exception: Infinity/NaN), -0.0,
+// compound assignment, unary minus, loops accumulating floats.
+
+fn section0() {
+
+    imut a = 7.5
+    imut b = 2.0
+    println(a + b)
+    println(a - b)
+    println(a * b)
+    println(a / b)
+    println(a % b)
+    println(-7.5 % 2.0)
+    println(7.5 % -2.0)
+    println(-a)
+    println(+a)
+    println(-(0.0))
+    println(0.0 - 0.0)
+    println(-0.0 + 0.0)
+    println(-0.0 * 1.0)
+    println(0.1 + 0.2)
+    println(1.0 / 3.0)
+    println(2.0 / 3.0)
+    // mixed int / long / float
+    println(1 + 2.5)
+    println(2.5 + 1)
+    println(7 / 2.0)
+    println(7 / 2)
+    println(7L / 2.0)
+    println(3L * 1.5)
+    println(1.5 * 3L)
+    println(10 % 3.5)
+    println(10L % 3.5)
+    println(1 + 2L + 0.5)
+    println(2147483647 + 1.0)
+    println(9223372036854775807L + 0.0)
+    println(9007199254740993L + 0.0)
+    println(9007199254740993L * 1.0)
+    println(0L - 9223372036854775807L - 1L + 0.0)
+    // division and remainder by zero
+    println(1.0 / 0.0)
+    println(-1.0 / 0.0)
+    println(1.0 / -0.0)
+    println(0.0 / 0.0)
+    println(1.0 % 0.0)
+    println(1 / 0.0)
+    println(1.0 / 0)
+    println(1.0 % 0)
+    println(5 % 0.0)
+    imut inf = 1.0 / 0.0
+    imut nan = 0.0 / 0.0
+    println(inf - inf)
+    println(inf * 0.0)
+    println(inf % 2.0)
+    println(2.0 % inf)
+    println(-2.0 % inf)
+    println(nan + 1.0)
+    println(-nan)
+    println(inf + 1)
+}
+
+fn section1() {
+
+    mut f = 1.5
+    f += 1
+    println(f)
+    f -= 0.25
+    println(f)
+    f *= 2L
+    println(f)
+    f /= 4
+    println(f)
+    f += 0.1
+    println(f)
+    f = 7.0
+    println(f)
+    mut g: float = 0.0
+    g /= 0.0
+    println(g)
+    mut z = 0.0
+    z *= -1.0
+    println(z)
+    println(f = 2.25)
+    mut s = "v="
+    s += 1.5
+    println(s)
+}
+
+fn section2() {
+
+    mut i = 3
+    mut f = -i + 0.5
+    println(f)
+    println(-(1 - 1) * 1.0)
+    println(0 * -1.0)
+}
+
+fn section3() {
+
+    mut f = 0.0
+    for i in range(0, 10) { f += 0.1 }
+    println(f)
+    mut x = 1.0
+    mut n = 0
+    while x + 1.0 != x { x *= 2.0
+        n += 1 }
+    println(n)
+    println(x)
+    mut t = 1.0
+    mut m = 0
+    while t / 2.0 != 0.0 { t /= 2.0
+        m += 1 }
+    println(m)
+    println(t)
+}
+
+fn main() {
+    section0()
+    section1()
+    section2()
+    section3()
+}

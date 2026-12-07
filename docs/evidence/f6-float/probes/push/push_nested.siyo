@@ -1,0 +1,3 @@
+fn main() { imut xs: Array<float[]> = [[1.5], [2.5]]
+push(xs[0], 3.5)
+println(xs) }

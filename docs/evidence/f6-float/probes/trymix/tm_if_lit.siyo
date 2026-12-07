@@ -1,0 +1,4 @@
+fn main() { imut w = try { 1 } catch e { 2.5 }
+println(w)
+println(w / 2)
+println(typeName(w)) }

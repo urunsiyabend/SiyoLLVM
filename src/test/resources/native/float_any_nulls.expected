@@ -1,0 +1,11 @@
+map: Cannot invoke "java.lang.Number.doubleValue()" because the return value of "codeanalysis.SiyoMap.get(Object)" is null
+map+: Cannot invoke "java.lang.Number.doubleValue()" because the return value of "codeanalysis.SiyoMap.get(Object)" is null
+println: Cannot invoke "java.lang.Number.doubleValue()" because the return value of "codeanalysis.SiyoMap.get(Object)" is null
+field: Cannot invoke "java.lang.Number.doubleValue()" because the return value of "java.util.Map.get(Object)" is null
+field println: Cannot invoke "java.lang.Number.doubleValue()" because the return value of "java.util.Map.get(Object)" is null
+field concat: Cannot invoke "java.lang.Number.doubleValue()" because the return value of "java.util.Map.get(Object)" is null
+parseFloat: Cannot invoke "String.trim()" because "in" is null
+unbox: class java.lang.String cannot be cast to class java.lang.Number (java.lang.String and java.lang.Number are in module java.base of loader 'bootstrap')
+int op: class java.lang.Double cannot be cast to class java.lang.Integer (java.lang.Double and java.lang.Integer are in module java.base of loader 'bootstrap')
+long op: class java.lang.Double cannot be cast to class java.lang.Long (java.lang.Double and java.lang.Long are in module java.base of loader 'bootstrap')
+3.5

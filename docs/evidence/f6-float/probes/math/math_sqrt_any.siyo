@@ -1,0 +1,5 @@
+import "std/math"
+fn main() {
+    imut a: any = 2.25
+    println(math.sqrt(a))
+}

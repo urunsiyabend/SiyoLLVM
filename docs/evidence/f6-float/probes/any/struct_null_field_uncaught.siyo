@@ -1,0 +1,5 @@
+struct P { x: float, y: int }
+fn main() {
+    imut p = P { y: 1 }
+    println(p.x * 2.0)
+}

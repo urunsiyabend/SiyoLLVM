@@ -1,0 +1,57 @@
+fn main() {
+    imut nan = 0.0 / 0.0
+    imut inf = 1.0 / 0.0
+    println(nan == nan)
+    println(nan != nan)
+    println(nan < 1.0)
+    println(nan <= 1.0)
+    println(nan > 1.0)
+    println(nan >= 1.0)
+    println(1.0 < nan)
+    println(1.0 <= nan)
+    println(1.0 > nan)
+    println(1.0 >= nan)
+    println(1.0 == nan)
+    println(1.0 != nan)
+    println(nan > nan)
+    println(nan < nan)
+    println(nan >= nan)
+    println(nan > 1)
+    println(nan < 1)
+    println(nan > 1L)
+    println(nan < 1L)
+    println(1 > nan)
+    println(1L >= nan)
+    println(0.0 == -0.0)
+    println(0.0 < -0.0)
+    println(-0.0 < 0.0)
+    println(0.0 >= -0.0)
+    println(inf > 1.7976931348623157)
+    println(inf == inf)
+    println(-inf < inf)
+    println(1 == 1.0)
+    println(1.0 == 1)
+    println(1L == 1.0)
+    println(2 < 2.5)
+    println(3L > 2.5)
+    println(9007199254740993L == 9007199254740992.0)
+    println(9007199254740993L > 9007199254740992.0)
+    println(9007199254740993L != 9007199254740992.0)
+    println(9223372036854775807L == 9223372036854775808.0)
+    println(2147483647 < 2147483647.5)
+    imut big = 9007199254740993L
+    imut f = 9007199254740992.0
+    if big == f { println("eq") } else { println("ne") }
+    if nan > 0.0 { println("if nan>0 taken") } else { println("if nan>0 not taken") }
+    if nan < 0.0 { println("if nan<0 taken") } else { println("if nan<0 not taken") }
+    if nan != nan { println("if nan!=nan taken") }
+    if !(nan > 0.0) { println("!(nan>0) taken") } else { println("!(nan>0) not taken") }
+    mut n = 0
+    mut x = nan
+    while x > 0.0 && n < 3 { n += 1 }
+    println(n)
+    println(nan > 0.0 && true)
+    println(nan > 0.0 || false)
+    imut c = nan > 0.0
+    println(c)
+}

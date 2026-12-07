@@ -1,0 +1,5 @@
+fn main() {
+    mut xs: int[] = [1, 2]
+    push(xs, 1.5)
+    println(xs)
+}

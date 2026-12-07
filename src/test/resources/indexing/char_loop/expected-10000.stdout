@@ -1,0 +1,2 @@
+char_loop n=10000 units=10000
+operations=10000 check=754576

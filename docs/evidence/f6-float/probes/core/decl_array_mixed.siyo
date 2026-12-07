@@ -1,0 +1,4 @@
+fn main() {
+    imut xs: float[] = [1, 2.5]
+    println(xs)
+}

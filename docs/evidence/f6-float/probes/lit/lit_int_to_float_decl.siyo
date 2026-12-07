@@ -1,0 +1,2 @@
+fn main() { mut x: int = 1.5
+ println(x) }

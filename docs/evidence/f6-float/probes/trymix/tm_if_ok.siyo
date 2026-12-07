@@ -1,0 +1,5 @@
+fn it(b: bool) -> int { if b { throw "boom" } return 1 }
+fn main() { imut w = try { it(false) } catch e { 2.5 }
+println(w)
+println(w + 1)
+println(typeName(w)) }

@@ -11,7 +11,7 @@ class CompilerTest {
     void supportedProgramGivesIr() {
         Compiler.IrResult result = Compiler.toIr("ok.siyo", "fn main() { println(1) }");
         assertTrue(result.diagnostics().isEmpty());
-        assertTrue(result.ir().contains("define i32 @main()"));
+        assertTrue(result.ir().contains("define void @siyo_program()"));
     }
 
     @Test
@@ -23,9 +23,9 @@ class CompilerTest {
 
     @Test
     void unsupportedConstructGivesNoIr() {
-        Compiler.IrResult result = Compiler.toIr("u.siyo", "fn main() { println(1.5) }");
+        Compiler.IrResult result = Compiler.toIr("u.siyo", "fn main() { println(#{1}) }");
         assertNull(result.ir());
-        assertEquals("u.siyo(1, 21): [llvm] float values are not supported by SiyoLLVM",
+        assertEquals("u.siyo(1, 21): [llvm] sets are not supported by SiyoLLVM",
                 result.diagnostics().get(0).format());
     }
 }

@@ -1,0 +1,1046 @@
+{
+ "lit_d_suffix": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_d_suffix.siyo(1, 24): ERROR: Unexpected token: <IdentifierToken>, expected <CommaToken>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_d_suffix.siyo(1, 24): ERROR: Unexpected token: <IdentifierToken>, expected <CommaToken>"
+  },
+  "nat": null
+ },
+ "lit_exp_frac": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_exp_frac.siyo(1, 24): ERROR: Unexpected token: <IdentifierToken>, expected <CommaToken>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_exp_frac.siyo(1, 24): ERROR: Unexpected token: <IdentifierToken>, expected <CommaToken>"
+  },
+  "nat": null
+ },
+ "lit_exp": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_exp.siyo(1, 22): ERROR: Unexpected token: <IdentifierToken>, expected <CommaToken>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_exp.siyo(1, 22): ERROR: Unexpected token: <IdentifierToken>, expected <CommaToken>"
+  },
+  "nat": null
+ },
+ "lit_float_typename": {
+  "ref": {
+   "rc": 0,
+   "out": "1.5\n-1.5\n-0.0\n0.0\n100.0\n0.1\n1.2345678912345679E8\n0.30000000000000004\n9999999.999999998\n1.0E7\n0.001\n9.999999999999998E-4\n12.5\n3.141592653589793\n\n\n3.0\n3.0",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_float_typename.siyo(2, 13): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "lit_f_suffix": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_f_suffix.siyo(1, 24): ERROR: Unexpected token: <IdentifierToken>, expected <CommaToken>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_f_suffix.siyo(1, 24): ERROR: Unexpected token: <IdentifierToken>, expected <CommaToken>"
+  },
+  "nat": null
+ },
+ "lit_hex_float": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_hex_float.siyo(1, 24): ERROR: Unexpected token: <IdentifierToken>, expected <CommaToken>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_hex_float.siyo(1, 24): ERROR: Unexpected token: <IdentifierToken>, expected <CommaToken>"
+  },
+  "nat": null
+ },
+ "lit_huge": {
+  "ref": {
+   "rc": 0,
+   "out": "Infinity",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_huge.siyo(1, 21): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "lit_int_to_float_decl": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_int_to_float_decl.siyo(1, 26): Cannot convert type <class java.lang.Double> to <class java.lang.Integer>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_int_to_float_decl.siyo(1, 26): Cannot convert type <class java.lang.Double> to <class java.lang.Integer>"
+  },
+  "nat": null
+ },
+ "lit_leading_dot": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_leading_dot.siyo(1, 21): ERROR: Unexpected token: <DotToken>, expected <IdentifierToken>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_leading_dot.siyo(1, 21): ERROR: Unexpected token: <DotToken>, expected <IdentifierToken>"
+  },
+  "nat": null
+ },
+ "lit_long_suffix": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_long_suffix.siyo(1, 21): The number 1.5L is not a valid long"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_long_suffix.siyo(1, 21): The number 1.5L is not a valid long"
+  },
+  "nat": null
+ },
+ "lit_subnormal": {
+  "ref": {
+   "rc": 0,
+   "out": "4.9E-324",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_subnormal.siyo(1, 21): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "lit_tiny": {
+  "ref": {
+   "rc": 0,
+   "out": "0.0",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_tiny.siyo(1, 21): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "lit_trailing_dot": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_trailing_dot.siyo(1, 23): ERROR: Unexpected token: <CloseParenthesisToken>, expected <IdentifierToken>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_trailing_dot.siyo(1, 23): ERROR: Unexpected token: <CloseParenthesisToken>, expected <IdentifierToken>"
+  },
+  "nat": null
+ },
+ "lit_underscore": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_underscore.siyo(1, 22): ERROR: Unexpected token: <IdentifierToken>, expected <CommaToken>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "lit_underscore.siyo(1, 22): ERROR: Unexpected token: <IdentifierToken>, expected <CommaToken>"
+  },
+  "nat": null
+ },
+ "arith": {
+  "ref": {
+   "rc": 0,
+   "out": "9.5\n5.5\n15.0\n3.75\n1.5\n-1.5\n1.5\n-7.5\n7.5\n-0.0\n0.0\n0.0\n-0.0\n0.30000000000000004\n0.3333333333333333\n0.6666666666666666\n3.5\n3.5\n3.5\n3\n3.5\n4.5\n4.5\n3.0\n3.0\n3.5\n2.147483648E9\n9.223372036854776E18\n9.007199254740992E15\n9.007199254740992E15\n-9.223372036854776E18\nInfinity\n-Infinity\n-Infinity\nNaN\nNaN\nInfinity\nInfinity\nNaN\nNaN\nNaN\nNaN\nNaN\n2.0\n-2.0\nNaN\nNaN\nInfinity",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "arith.siyo(2, 14): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "assign_int_float": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "assign_int_float.siyo(3, 9): Cannot convert type <class java.lang.Double> to <class java.lang.Integer>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "assign_int_float.siyo(3, 9): Cannot convert type <class java.lang.Double> to <class java.lang.Integer>"
+  },
+  "nat": null
+ },
+ "compare": {
+  "ref": {
+   "rc": 0,
+   "out": "false\ntrue\nfalse\nfalse\ntrue\ntrue\nfalse\nfalse\ntrue\ntrue\nfalse\ntrue\ntrue\nfalse\ntrue\ntrue\nfalse\ntrue\nfalse\ntrue\ntrue\ntrue\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\nfalse\nfalse\ntrue\ntrue\neq\nif nan>0 taken\nif nan<0 not taken\nif nan!=nan taken\n!(nan>0) not taken\n3\ntrue\ntrue\ntrue",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "compare.siyo(2, 16): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "compound_int_float": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "compound_int_float.siyo(3, 5): Cannot convert type <class java.lang.Double> to <class java.lang.Integer>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "compound_int_float.siyo(3, 5): Cannot convert type <class java.lang.Double> to <class java.lang.Integer>"
+  },
+  "nat": null
+ },
+ "compound_long_float": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "compound_long_float.siyo(3, 5): Cannot convert type <class java.lang.Double> to <class java.lang.Long>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "compound_long_float.siyo(3, 5): Cannot convert type <class java.lang.Double> to <class java.lang.Long>"
+  },
+  "nat": null
+ },
+ "compound_mod": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "compound_mod.siyo(3, 8): ERROR: Unexpected token: <EqualsToken>, expected <IdentifierToken>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "compound_mod.siyo(3, 8): ERROR: Unexpected token: <EqualsToken>, expected <IdentifierToken>"
+  },
+  "nat": null
+ },
+ "compound": {
+  "ref": {
+   "rc": 0,
+   "out": "2.5\n2.25\n4.5\n1.125\n1.225\n7.0\nNaN\n-0.0\n2.25\nv=1.5",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "compound.siyo(2, 13): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "float_bitwise": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "float_bitwise.siyo(1, 25): Binary operator '&' is not defined for types <class java.lang.Double> and <class java.lang.Integer>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "float_bitwise.siyo(1, 25): Binary operator '&' is not defined for types <class java.lang.Double> and <class java.lang.Integer>"
+  },
+  "nat": null
+ },
+ "float_condition": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "float_condition.siyo(1, 16): Cannot convert type <class java.lang.Double> to <class java.lang.Boolean>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "float_condition.siyo(1, 16): Cannot convert type <class java.lang.Double> to <class java.lang.Boolean>"
+  },
+  "nat": null
+ },
+ "float_for_range": {
+  "ref": {
+   "rc": 0,
+   "out": "0.9999999999999999\n53\n9.007199254740992E15\n1074\n4.9E-324",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "float_for_range.siyo(2, 13): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "float_index": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "float_index.siyo(3, 16): Cannot convert type <class java.lang.Double> to <class java.lang.Integer>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "float_index.siyo(3, 16): Cannot convert type <class java.lang.Double> to <class java.lang.Integer>"
+  },
+  "nat": null
+ },
+ "float_neg_unary_mixed": {
+  "ref": {
+   "rc": 0,
+   "out": "-2.5\n0.0\n-0.0",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "float_neg_unary_mixed.siyo(3, 13): [llvm] conversions from int to float are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "float_param_from_float_to_int": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "float_param_from_float_to_int.siyo(2, 23): Parameter 'n' expects type <class java.lang.Integer> but was given <class java.lang.Double>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "float_param_from_float_to_int.siyo(2, 23): Parameter 'n' expects type <class java.lang.Integer> but was given <class java.lang.Double>"
+  },
+  "nat": null
+ },
+ "funcs": {
+  "ref": {
+   "rc": 0,
+   "out": "1.0\n2.5\n3.0\n2.0\n6.25\n10.0\n2.5\n2.5\n2.5\n3.0\n4.0\n0.2\n2.5\n2.43290200817664E18\n1.5511210043330986E25\nP { x: 1.0, y: 2.5, n: 3 }\n3.5\nP { y: 1.5 }\nP { y: 5.0, x: 4.0 }\n4.0\n[1.0, 2.0, 3.0]\n[1.0, 2.0]\n[1.0, 2.5]\n[1.0, 2.0, 3.0]\n3.0\n3.5\n[9.0, 2.75, 3.5]\n3\n15.25\n3.5\n[NaN, -0.0, Infinity]\n[NaN, -0.0, Infinity]\n[NaN, -0.0, Infinity]\n[1.0]\n[[1.5], [2.5, 3.5]]",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "funcs.siyo(1, 1): [llvm] conversions from int to float are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "int_array_float": {
+  "ref": {
+   "rc": 0,
+   "out": "[1, 2, 1.5]",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "int_array_float.siyo(3, 14): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "mixed_array": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "mixed_array.siyo(2, 19): Cannot convert type <class java.lang.Double> to <class java.lang.Integer>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "mixed_array.siyo(2, 19): Cannot convert type <class java.lang.Double> to <class java.lang.Integer>"
+  },
+  "nat": null
+ },
+ "printing": {
+  "ref": {
+   "rc": 0,
+   "out": "2.5\n2.5\n-0.0\nNaN\nInfinity\n-Infinity\nx=2.5\n2.5=x\nn=NaN i=Infinity m=-Infinity z=-0.0\n2.5\nv=5.0\nv=0.3333333333333333!\n3.5s\ns12.5\n3.0s1.51.5\n3\ntrue\n100.0\n1000000.0\n1.0E7\n1.23456789E7\n0.001\n9.99E-4\n123.456\n9.765625E-4\n1.0E23\n2.0E22\n1.0E-5\n4.294967296E9",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "printing.siyo(2, 14): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "ret_float_as_int": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "ret_float_as_int.siyo(1, 24): Cannot return type <class java.lang.Double>, expected <class java.lang.Integer>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "ret_float_as_int.siyo(1, 24): Cannot return type <class java.lang.Double>, expected <class java.lang.Integer>"
+  },
+  "nat": null
+ },
+ "string_compare_float": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "string_compare_float.siyo(1, 25): Binary operator '<' is not defined for types <class java.lang.String> and <class java.lang.Double>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "string_compare_float.siyo(1, 25): Binary operator '<' is not defined for types <class java.lang.String> and <class java.lang.Double>"
+  },
+  "nat": null
+ },
+ "assign_float_int": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "assign_float_int.siyo(3, 9): Cannot convert type <class java.lang.Integer> to <class java.lang.Double>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "assign_float_int.siyo(3, 9): Cannot convert type <class java.lang.Integer> to <class java.lang.Double>"
+  },
+  "nat": null
+ },
+ "assign_global_float_int": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "assign_global_float_int.siyo(3, 9): Cannot convert type <class java.lang.Integer> to <class java.lang.Double>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "assign_global_float_int.siyo(3, 9): Cannot convert type <class java.lang.Integer> to <class java.lang.Double>"
+  },
+  "nat": null
+ },
+ "field_assign_int": {
+  "ref": {
+   "rc": 0,
+   "out": "P { x: 4.0 }",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "field_assign_int.siyo(3, 20): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "elem_assign_int": {
+  "ref": {
+   "rc": 0,
+   "out": "[4.0]",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "elem_assign_int.siyo(2, 15): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "decl_array_mixed": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "decl_array_mixed.siyo(2, 28): Cannot convert type <class java.lang.Double> to <class java.lang.Integer>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "decl_array_mixed.siyo(2, 28): Cannot convert type <class java.lang.Double> to <class java.lang.Integer>"
+  },
+  "nat": null
+ },
+ "push_int_float_array": {
+  "ref": {
+   "rc": 0,
+   "out": "[1.0, 2.0]\n1.5",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "push_int_float_array.siyo(3, 5): [llvm] conversions from int to float are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "any_assign_float": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "Exception in thread \"main\" java.lang.VerifyError: Bad type on operand stack"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "any_assign_float.siyo(3, 9): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "any_float_arith_int": {
+  "ref": {
+   "rc": 0,
+   "out": "5.5",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "any_float_arith_int.siyo(3, 17): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "any_float_from_int": {
+  "ref": {
+   "rc": 0,
+   "out": "4.0",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "any_float_from_int.siyo(3, 5): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "any_float_long": {
+  "ref": {
+   "rc": 0,
+   "out": "4.0",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "any_float_long.siyo(3, 5): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "any_float_null": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "java.lang.NullPointerException: Cannot invoke \"java.lang.Number.doubleValue()\" because \"<local0>\" is null"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "any_float_null.siyo(3, 5): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "any_float_string": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "java.lang.ClassCastException: class java.lang.String cannot be cast to class java.lang.Number (java.lang.String and java.lang.Number are in module java.base of loader 'bootstrap')"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "any_float_string.siyo(3, 5): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "any_int_arith_float": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "java.lang.ClassCastException: class java.lang.Double cannot be cast to class java.lang.Integer (java.lang.Double and java.lang.Integer are in module java.base of loader 'bootstrap')"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "any_int_arith_float.siyo(2, 19): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "any_return_float": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "Exception in thread \"main\" java.lang.VerifyError: Bad type on operand stack"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "any_return_float.siyo(1, 24): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "any_values": {
+  "ref": {
+   "rc": 0,
+   "out": "1.5\n\n2.5\nNaN\n-0.0\n1.5\na=1.5\n1.5\nfalse\nfalse\nfalse\ntrue\ntrue\nfalse\ntrue\nfalse\nfalse\ntrue\nfalse\nfalse\ntrue\ntrue\nfalse\nfalse\n2.5\n2.5\n2.5\n3.0\ntrue\nfalse\n3.25\n[1.5, 2, 3, s, NaN]\ntrue\nfalse",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "any_values.siyo(5, 16): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "error_uncaught": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "error_uncaught.siyo(2, 11): Parameter 'message' expects type <class java.lang.String> but was given <class java.lang.Double>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "error_uncaught.siyo(2, 11): Parameter 'message' expects type <class java.lang.String> but was given <class java.lang.Double>"
+  },
+  "nat": null
+ },
+ "exceptions": {
+  "ref": {
+   "rc": 1,
+   "out": "caught 1.5\nNaN\n1.0\n2.5\nboom 3.5\n0.5\n-1.0\nouter class java.lang.Double cannot be cast to class java.lang.Integer (java.lang.Double and java.lang.Integer are in module java.base of loader 'bootstrap')\nfloat 1.0\n/ by zero\nInfinity\nlong as float 7.5",
+   "err": "java.lang.ClassCastException: class java.lang.String cannot be cast to class java.lang.Number (java.lang.String and java.lang.Number are in module java.base of loader 'bootstrap')"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "exceptions.siyo(1, 4): [llvm] parameters of type float are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "map_float_get_missing": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "java.lang.NullPointerException: Cannot invoke \"java.lang.Number.doubleValue()\" because the return value of \"codeanalysis.SiyoMap.get(Object)\" is null"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "map_float_get_missing.siyo(2, 39): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "maps": {
+  "ref": {
+   "rc": 0,
+   "out": "6\n{1: int, 1: long, 1.0: float, 0.0: zero, -0.0: negzero, NaN: nan3}\nint\nlong\nfloat\nnegzero\nnan3\nfalse\n{1: int, 1: long, 0.0: zero, -0.0: negzero, NaN: nan3}\n{a: 2.5, b: 2.0, c: 3.0}\n4.5\n{1.5: 11, 2.5: 2}\n[1.5, 2.5]\n1.5\n2.5\n{1.5: x, 2: y}\nx",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "maps.siyo(2, 16): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "throw_uncaught_nan": {
+  "ref": {
+   "rc": 1,
+   "out": "before",
+   "err": "codeanalysis.SiyoThrow: NaN"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "throw_uncaught_nan.siyo(3, 11): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "throw_uncaught": {
+  "ref": {
+   "rc": 1,
+   "out": "before",
+   "err": "codeanalysis.SiyoThrow: 2.5"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "throw_uncaught.siyo(3, 11): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "any_array_mixed_literal": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "any_array_mixed_literal.siyo(2, 27): Cannot convert type <class java.lang.Integer> to <class java.lang.Double>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "any_array_mixed_literal.siyo(2, 27): Cannot convert type <class java.lang.Integer> to <class java.lang.Double>"
+  },
+  "nat": null
+ },
+ "nulls": {
+  "ref": {
+   "rc": 0,
+   "out": "map: Cannot invoke \"java.lang.Number.doubleValue()\" because the return value of \"codeanalysis.SiyoMap.get(Object)\" is null\nmap+: Cannot invoke \"java.lang.Number.doubleValue()\" because the return value of \"codeanalysis.SiyoMap.get(Object)\" is null\nprintln: Cannot invoke \"java.lang.Number.doubleValue()\" because the return value of \"codeanalysis.SiyoMap.get(Object)\" is null\nfield: Cannot invoke \"java.lang.Number.doubleValue()\" because the return value of \"java.util.Map.get(Object)\" is null\nfield println: Cannot invoke \"java.lang.Number.doubleValue()\" because the return value of \"java.util.Map.get(Object)\" is null\nfield concat: Cannot invoke \"java.lang.Number.doubleValue()\" because the return value of \"java.util.Map.get(Object)\" is null\nparseFloat: Cannot invoke \"String.trim()\" because \"in\" is null\nunbox: class java.lang.String cannot be cast to class java.lang.Number (java.lang.String and java.lang.Number are in module java.base of loader 'bootstrap')\nint op: class java.lang.Double cannot be cast to class java.lang.Integer (java.lang.Double and java.lang.Integer are in module java.base of loader 'bootstrap')\nlong op: class java.lang.Double cannot be cast to class java.lang.Long (java.lang.Double and java.lang.Long are in module java.base of loader 'bootstrap')\n3.5",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "nulls.siyo(3, 39): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "struct_null_field_uncaught": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "java.lang.NullPointerException: Cannot invoke \"java.lang.Number.doubleValue()\" because the return value of \"java.util.Map.get(Object)\" is null"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "struct_null_field_uncaught.siyo(4, 13): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "parsefloat_any": {
+  "ref": {
+   "rc": 0,
+   "out": "2.5",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "parsefloat_any.siyo(3, 13): [llvm] the builtin parseFloat() is not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "parsefloat_null": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "java.lang.NullPointerException: Cannot invoke \"String.trim()\" because \"in\" is null"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "parsefloat_null.siyo(3, 13): [llvm] the builtin parseFloat() is not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "parsefloat": {
+  "ref": {
+   "rc": 0,
+   "out": "[1.5] 1.5\n[-1.5] -1.5\n[+1.5] 1.5\n[  2.5  ] 2.5\n[\t3.5\n] 3.5\n[1e3] 1000.0\n[1E3] 1000.0\n[1.5e-3] 0.0015\n[.5] 0.5\n[5.] 5.0\n[1.0f] 1.0\n[1.0F] 1.0\n[1.0d] 1.0\n[1.0D] 1.0\n[1.5L] 0.0\n[0x1p3] 8.0\n[0X1.8P1] 3.0\n[0x10] 0.0\n[Infinity] Infinity\n[-Infinity] -Infinity\n[+Infinity] Infinity\n[infinity] 0.0\n[inf] 0.0\n[NaN] NaN\n[-NaN] NaN\n[nan] 0.0\n[] 0.0\n[ ] 0.0\n[abc] 0.0\n[1,5] 0.0\n[1_000] 0.0\n[12abc] 0.0\n[0] 0.0\n[007] 7.0\n[1e400] Infinity\n[-1e400] -Infinity\n[1e-400] 0.0\n[4.9E-324] 4.9E-324\n[2.4E-324] 0.0\n[2.5E-324] 4.9E-324\n[1.7976931348623157E308] 1.7976931348623157E308\n[1.7976931348623159E308] Infinity\n[0.1] 0.1\n[9007199254740993] 9.007199254740992E15\n[2.2250738585072011e-308] 2.225073858507201E-308\n[123456789012345678901234567890] 1.2345678901234568E29\n[1e] 0.0\n[e3] 0.0\n[--1] 0.0\n[1.2.3] 0.0\n[1 2] 0.0\n[0.0] 0.0\n[-0] -0.0\n[-0.0] -0.0\n[1e+3] 1000.0\n[1e-0] 1.0\n[Infinityx] 0.0\n[NaNx] 0.0\n[0x] 0.0\n[0x1] 0.0\n[0x1.p0] 1.0\n[0x.8p1] 1.0\n[1d] 1.0\n[1f] 1.0\n[\n1.5] 1.5\n3.0\n\n0\n0",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "parsefloat.siyo(2, 24): [llvm] the builtin parseFloat() is not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "parseint_float": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "parseint_float.siyo(1, 30): Parameter 'text' expects type <class java.lang.String> but was given <class java.lang.Double>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "parseint_float.siyo(1, 30): Parameter 'text' expects type <class java.lang.String> but was given <class java.lang.Double>"
+  },
+  "nat": null
+ },
+ "todouble_long": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "todouble_long.siyo(1, 30): Parameter 'value' expects type <class java.lang.Integer> but was given <class java.lang.Long>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "todouble_long.siyo(1, 30): Parameter 'value' expects type <class java.lang.Integer> but was given <class java.lang.Long>"
+  },
+  "nat": null
+ },
+ "tofloat_float": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "tofloat_float.siyo(1, 29): Parameter 'value' expects type <class java.lang.Integer> but was given <class java.lang.Double>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "tofloat_float.siyo(1, 29): Parameter 'value' expects type <class java.lang.Integer> but was given <class java.lang.Double>"
+  },
+  "nat": null
+ },
+ "tofloat_long": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "tofloat_long.siyo(1, 29): Parameter 'value' expects type <class java.lang.Integer> but was given <class java.lang.Long>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "tofloat_long.siyo(1, 29): Parameter 'value' expects type <class java.lang.Integer> but was given <class java.lang.Long>"
+  },
+  "nat": null
+ },
+ "tofloat_string": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "tofloat_string.siyo(1, 29): Parameter 'value' expects type <class java.lang.Integer> but was given <class java.lang.String>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "tofloat_string.siyo(1, 29): Parameter 'value' expects type <class java.lang.Integer> but was given <class java.lang.String>"
+  },
+  "nat": null
+ },
+ "toint_any_int": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "Exception in thread \"main\" java.lang.VerifyError: Bad type on operand stack"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "toint_any_int.siyo(3, 13): [llvm] the builtin toInt() is not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "toint_any": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "Exception in thread \"main\" java.lang.VerifyError: Bad type on operand stack"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "toint_any.siyo(2, 19): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "toint_long_big": {
+  "ref": {
+   "rc": 0,
+   "out": "-1",
+   "err": ""
+  },
+  "emit": {
+   "rc": 0,
+   "out": "",
+   "err": ""
+  },
+  "nat": {
+   "rc": 0,
+   "out": "-1",
+   "err": ""
+  }
+ },
+ "toint": {
+  "ref": {
+   "rc": 0,
+   "out": "1\n-1\n0\n0\n0\n0\n2147483647\n-2147483648\n2147483647\n2147483647\n2147483647\n-2147483648\n-2147483648\n-2147483648\n2147483647\n5\n5\n42\n3.0\n-2.147483648E9\n7.0\n1.5\n3",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "toint.siyo(2, 16): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "tolong_float": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "tolong_float.siyo(1, 28): Parameter 'value' expects type <class java.lang.Integer> but was given <class java.lang.Double>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "tolong_float.siyo(1, 28): Parameter 'value' expects type <class java.lang.Integer> but was given <class java.lang.Double>"
+  },
+  "nat": null
+ },
+ "math_abs_float": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "math_abs_float.siyo(2, 30): Parameter 'n' expects type <class java.lang.Integer> but was given <class java.lang.Double>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "math_abs_float.siyo(1, 8): Module 'std/math' not found"
+  },
+  "nat": null
+ },
+ "math_abs_long": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "math_abs_long.siyo(2, 30): Unary operator '-' is not defined for type <class java.lang.Long>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "math_abs_long.siyo(1, 8): Module 'std/math' not found"
+  },
+  "nat": null
+ },
+ "math_alias": {
+  "ref": {
+   "rc": 0,
+   "out": "3.0\n9",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "math_alias.siyo(1, 8): Module 'std/math' not found"
+  },
+  "nat": null
+ },
+ "math_min_float": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "math_min_float.siyo(2, 30): Parameter 'a' expects type <class java.lang.Integer> but was given <class java.lang.Double>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "math_min_float.siyo(1, 8): Module 'std/math' not found"
+  },
+  "nat": null
+ },
+ "math_pi": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "math_pi.siyo(3, 13): Name 'math' does not exist"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "math_pi.siyo(1, 8): Module 'std/math' not found"
+  },
+  "nat": null
+ },
+ "math": {
+  "ref": {
+   "rc": 0,
+   "out": "1.4142135623730951\nNaN\n-0.0\nInfinity\nNaN\n3.1622776601683793E-16\n2\n-3\n0\n0\n2147483647\n-2147483648\n2147483647\n3\n-2\n0\n0\n-2147483648\n3\n-2147483648\n-4\n3\n1024.0\n0.01\n1.0\nInfinity\n\n2",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "math.siyo(1, 8): Module 'std/math' not found"
+  },
+  "nat": null
+ },
+ "math_sqrt_any": {
+  "ref": {
+   "rc": 0,
+   "out": "1.5",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "math_sqrt_any.siyo(1, 8): Module 'std/math' not found"
+  },
+  "nat": null
+ },
+ "math_sqrt_int": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "math_sqrt_int.siyo(2, 31): Parameter 'n' expects type <class java.lang.Double> but was given <class java.lang.Integer>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "math_sqrt_int.siyo(1, 8): Module 'std/math' not found"
+  },
+  "nat": null
+ },
+ "modules_float": {
+  "ref": {
+   "rc": 0,
+   "out": "1.5\n0.5\n9.0\n3.0\n0.30000000000000004\n0.30000000000000004\nPt { x: 2.5, y: 1.0 }\n2.5\nfalse\ntrue\ns=0.30000000000000004",
+   "err": ""
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "geo.siyo(1, 20): [llvm] float values are not supported by SiyoLLVM"
+  },
+  "nat": null
+ },
+ "modules_float_widen": {
+  "ref": {
+   "rc": 1,
+   "out": "",
+   "err": "main.siyo(2, 30): Parameter 'x' expects type <class java.lang.Double> but was given <class java.lang.Integer>"
+  },
+  "emit": {
+   "rc": 1,
+   "out": "",
+   "err": "main.siyo(2, 30): Parameter 'x' expects type <class java.lang.Double> but was given <class java.lang.Integer>"
+  },
+  "nat": null
+ }
+}

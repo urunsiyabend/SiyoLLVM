@@ -1,0 +1,21 @@
+{
+  "child_pid": 1718754,
+  "returncode": 0,
+  "before": {
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/siyollvm-test-484e8f23683d478880cf79a29b15f7c7.scope",
+    "memory.max": "805306368",
+    "memory.swap.max": "0",
+    "memory.peak": "9621504",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+    "oom_kill": 0
+  },
+  "after": {
+    "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/siyollvm-test-484e8f23683d478880cf79a29b15f7c7.scope",
+    "memory.max": "805306368",
+    "memory.swap.max": "0",
+    "memory.peak": "17375232",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+    "oom_kill": 0
+  },
+  "oom_kill_delta": 0
+}

@@ -1,0 +1,25 @@
+fn main() {
+    mut f = 1.5
+    f += 1
+    println(f)
+    f -= 0.25
+    println(f)
+    f *= 2L
+    println(f)
+    f /= 4
+    println(f)
+    f += 0.1
+    println(f)
+    f = 7.0
+    println(f)
+    mut g: float = 0.0
+    g /= 0.0
+    println(g)
+    mut z = 0.0
+    z *= -1.0
+    println(z)
+    println(f = 2.25)
+    mut s = "v="
+    s += 1.5
+    println(s)
+}

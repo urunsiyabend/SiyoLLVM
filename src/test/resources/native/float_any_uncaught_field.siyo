@@ -1,0 +1,7 @@
+// Uncaught float exception / unboxing failure (probe any/struct_null_field_uncaught.siyo): stdout flushed, the
+// exception's first stderr line, exit status 1.
+struct P { x: float, y: int }
+fn main() {
+    imut p = P { y: 1 }
+    println(p.x * 2.0)
+}

@@ -1,0 +1,5 @@
+fn main() {
+    imut a: any = null
+    imut f: float = a
+    println(f)
+}

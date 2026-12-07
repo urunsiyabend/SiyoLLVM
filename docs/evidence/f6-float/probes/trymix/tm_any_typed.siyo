@@ -1,0 +1,9 @@
+fn at(b: bool) -> any { if b { throw "boom" } return 7 }
+fn main() { imut v: float = try { at(false) } catch e { 2.5 }
+println(v)
+imut u: float = try { at(true) } catch e { 2.5 }
+println(u)
+imut x = try { at(true) } catch e { 2.5 }
+println(x)
+imut y = try { at(false) } catch e { 2.5 }
+println(y) }

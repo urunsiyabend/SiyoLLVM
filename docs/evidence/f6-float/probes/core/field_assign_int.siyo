@@ -1,0 +1,6 @@
+struct P { x: float }
+fn main() {
+    mut p = P { x: 1.5 }
+    p.x = 4
+    println(p)
+}

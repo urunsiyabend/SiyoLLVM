@@ -1,0 +1,34 @@
+import "std/math"
+
+fn main() {
+    imut nan = 0.0 / 0.0
+    imut inf = 1.0 / 0.0
+    println(math.sqrt(2.0))
+    println(math.sqrt(-1.0))
+    println(math.sqrt(-0.0))
+    println(math.sqrt(inf))
+    println(math.sqrt(nan))
+    println(math.sqrt(0.0000000000000000000000000000001))
+    println(math.floor(2.5))
+    println(math.floor(-2.5))
+    println(math.floor(-0.0))
+    println(math.floor(nan))
+    println(math.floor(inf))
+    println(math.floor(-inf))
+    println(math.floor(3000000000.5))
+    println(math.ceil(2.1))
+    println(math.ceil(-2.9))
+    println(math.ceil(-0.5))
+    println(math.ceil(nan))
+    println(math.ceil(-3000000000.5))
+    println(math.abs(-3))
+    println(math.abs(0 - 2147483647 - 1))
+    println(math.min(3, -4))
+    println(math.max(3, -4))
+    println(math.pow(2.0, 10.0))
+    println(math.pow(10.0, -2.0))
+    println(math.pow(nan, 0.0))
+    println(math.pow(0.0, -1.0))
+    println(typeName(math.floor(1.5)))
+    println(math.floor(1.5) + 1)
+}

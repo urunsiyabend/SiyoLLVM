@@ -1,0 +1,19 @@
+import "geo"
+
+fn main() {
+    println(geo.scale)
+    println(geo.half)
+    println(geo.area(2.0, 3.0))
+    geo.grow()
+    println(geo.scale)
+    geo.setScale(0.1)
+    println(geo.area(3.0, 1.0))
+    geo.setScale(geo.scale + 0.2)
+    println(geo.scale)
+    imut m = geo.mid(Pt { x: 1.0, y: 2.0 }, Pt { x: 4.0, y: -0.0 })
+    println(m)
+    println(m.x)
+    println(geo.nan() == geo.nan())
+    println(geo.nan() > 0.0)
+    println("s=${geo.scale}")
+}

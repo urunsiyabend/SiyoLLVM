@@ -1,0 +1,7 @@
+fn main() {
+    mut i = 3
+    mut f = -i + 0.5
+    println(f)
+    println(-(1 - 1) * 1.0)
+    println(0 * -1.0)
+}

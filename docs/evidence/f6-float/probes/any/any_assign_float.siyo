@@ -1,0 +1,5 @@
+fn main() {
+    mut a: any = "s"
+    a = 1.5
+    println(a)
+}

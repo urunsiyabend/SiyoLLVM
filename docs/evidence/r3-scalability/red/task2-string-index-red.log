@@ -1,0 +1,216 @@
+BOUNDED evidence=/home/urunsiyabend/.hermes/automation/siyollvm/bounded-runs/20261207-110331-fbac5731b4c249228f2c6a6d4dfd987e
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.476 s <<< FAILURE! -- in siyollvm.nativegate.RuntimeStringIndexNativeTest
+[ERROR] siyollvm.nativegate.RuntimeStringIndexNativeTest.cLevel -- Time elapsed: 1.716 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+ok count: a new string has no checkpoints
+ok count: substring(s, 10, 12)
+ok count: below K walks from 0
+ok count: below K makes no checkpoint
+ok count: substring(s, 64, 65) is the low half
+  count: first checkpoint: index_scan_units 128, expected 65
+FAIL count: first checkpoint
+FAIL count: checkpoints 0 and 64
+ok count: substring(s, 130, 131)
+  count: extending a checkpoint: index_scan_units 261, expected 70
+FAIL count: extending a checkpoint
+FAIL count: checkpoints 0, 64 and 128
+ok count: substring(s, 64, 128)
+  count: at checkpoints: index_scan_units 191, expected 0
+FAIL count: at checkpoints
+ok count: s[100]
+  count: s[100] from checkpoint 64: index_scan_units 201, expected 75
+FAIL count: s[100] from checkpoint 64
+ok count: begin == end == length
+ok count: begin == end walks nothing
+ok count: end == length
+  count: end == length from checkpoint 128: index_scan_units 264, expected 8
+FAIL count: end == length from checkpoint 128
+ok count: a collection clears the index
+ok count: substring(s, 130, 131) after a collection
+  count: rebuilt after a collection: index_scan_units 261, expected 133
+FAIL count: rebuilt after a collection
+ok count: short string
+ok count: short string walks from 0
+ok count: short string has no checkpoints
+ok count: ASCII string
+ok count: ASCII walks nothing
+ok count: ASCII has no checkpoints
+  3000 reads, 8998000 units
+FAIL count: a full read is linear
+ok edge: pair across checkpoint 64
+ok edge: every checkpoint inside a pair
+ok edge: lone surrogates placed
+ok edge: lone surrogates at checkpoints
+ok edge: lone surrogates before checkpoints
+ok edge: lone surrogates before checkpoints agree
+ok edge: embedded NULs
+ok edge: substring out of range raises
+ok edge: s[i] out of range raises
+ok edge: end == length
+ok alias: parent indexed near its end
+ok alias: substring shares its parent's bytes
+ok alias: substring indexed
+ok alias: parent still agrees
+ok alias: two headers over the same bytes
+ok alias: both headers agree
+FAIL alias: the second header has checkpoints of its own
+ok alias: older header indexed to its end
+ok alias: appended in place over the older header's buffer
+ok alias: older header after the append
+ok alias: extended string agrees
+ok alias: older header still agrees
+ok alias: older header keeps its length
+FAIL gc: garbage string indexed to its end
+ok gc: an indexed string is reclaimed
+ok gc: a new string at the reused address is indexed afresh
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: twenty rounds of reuse
+done 32
+ ==> expected: <false> but was: <true>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:239)
+	at siyollvm.nativegate.RuntimeStringIndexNativeTest.cLevel(RuntimeStringIndexNativeTest.java:74)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[ERROR] Failures: 
+[ERROR]   RuntimeStringIndexNativeTest.cLevel:74 ok count: a new string has no checkpoints
+ok count: substring(s, 10, 12)
+ok count: below K walks from 0
+ok count: below K makes no checkpoint
+ok count: substring(s, 64, 65) is the low half
+  count: first checkpoint: index_scan_units 128, expected 65
+FAIL count: first checkpoint
+FAIL count: checkpoints 0 and 64
+ok count: substring(s, 130, 131)
+  count: extending a checkpoint: index_scan_units 261, expected 70
+FAIL count: extending a checkpoint
+FAIL count: checkpoints 0, 64 and 128
+ok count: substring(s, 64, 128)
+  count: at checkpoints: index_scan_units 191, expected 0
+FAIL count: at checkpoints
+ok count: s[100]
+  count: s[100] from checkpoint 64: index_scan_units 201, expected 75
+FAIL count: s[100] from checkpoint 64
+ok count: begin == end == length
+ok count: begin == end walks nothing
+ok count: end == length
+  count: end == length from checkpoint 128: index_scan_units 264, expected 8
+FAIL count: end == length from checkpoint 128
+ok count: a collection clears the index
+ok count: substring(s, 130, 131) after a collection
+  count: rebuilt after a collection: index_scan_units 261, expected 133
+FAIL count: rebuilt after a collection
+ok count: short string
+ok count: short string walks from 0
+ok count: short string has no checkpoints
+ok count: ASCII string
+ok count: ASCII walks nothing
+ok count: ASCII has no checkpoints
+  3000 reads, 8998000 units
+FAIL count: a full read is linear
+ok edge: pair across checkpoint 64
+ok edge: every checkpoint inside a pair
+ok edge: lone surrogates placed
+ok edge: lone surrogates at checkpoints
+ok edge: lone surrogates before checkpoints
+ok edge: lone surrogates before checkpoints agree
+ok edge: embedded NULs
+ok edge: substring out of range raises
+ok edge: s[i] out of range raises
+ok edge: end == length
+ok alias: parent indexed near its end
+ok alias: substring shares its parent's bytes
+ok alias: substring indexed
+ok alias: parent still agrees
+ok alias: two headers over the same bytes
+ok alias: both headers agree
+FAIL alias: the second header has checkpoints of its own
+ok alias: older header indexed to its end
+ok alias: appended in place over the older header's buffer
+ok alias: older header after the append
+ok alias: extended string agrees
+ok alias: older header still agrees
+ok alias: older header keeps its length
+FAIL gc: garbage string indexed to its end
+ok gc: an indexed string is reclaimed
+ok gc: a new string at the reused address is indexed afresh
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: garbage string indexed to its end
+  no header reused the address in 100000 tries
+FAIL gc: garbage string indexed to its end
+FAIL gc: twenty rounds of reuse
+done 32
+ ==> expected: <false> but was: <true>
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.2.5:test (default-test) on project siyollvm: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /home/urunsiyabend/development/SiyoLLVM-native/target/surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+BOUNDED accepted=False evidence=/home/urunsiyabend/.hermes/automation/siyollvm/bounded-runs/20261207-110331-fbac5731b4c249228f2c6a6d4dfd987e

@@ -1,0 +1,10 @@
+Tests run: 393, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.334 s -- in siyollvm.nativegate.RuntimeStringIndexNativeTest
+Tests run: 102, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 54.27 s -- in siyollvm.nativegate.NativeCorpusTest
+Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.848 s -- in siyollvm.nativegate.LedgerAppNativeTest
+Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.604 s -- in siyollvm.nativegate.LedgerOracleNativeTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.187 s -- in siyollvm.nativegate.IndexScalingNativeTest
+Tests run: 146, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 82.40 s -- in siyollvm.nativegate.GcStressNativeTest
+Tests run: 790, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0

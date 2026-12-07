@@ -1,0 +1,4 @@
+fn main() {
+    imut a: any = null
+    println(parseFloat(a))
+}

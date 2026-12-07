@@ -1,0 +1,69 @@
+// Indexing workload: a string of at least N UTF-16 units repeating Latin-1,
+// CJK, emoji surrogate pairs, an embedded NUL, a lone high and a lone low
+// surrogate (made with chr), indexed four ways: s[i] at every index (the low
+// halves of pairs included), substring(s, i, i + 2) and substring(s, i, i + 3)
+// (both often begin or end inside a pair), and for c in s. Prints the
+// string's length, the number of index operations, checksums and counts.
+import "std/os"
+
+fn main() {
+    imut args = os.args()
+    imut arg: string = args[0]
+    imut n = parseInt(arg)
+    imut nul = chr(0)
+    imut high = chr(55296)
+    imut low = chr(56320)
+    imut piece = "ñ語😀" + nul + "x" + high + "yÅ🎉中" + low + "z"
+    mut s = ""
+    while len(s) < n {
+        s += piece
+    }
+    imut units = len(s)
+    mut ops = 0
+
+    mut charCheck = 0
+    mut i = 0
+    while i < units {
+        imut c = s[i]
+        ops += 1
+        charCheck = (charCheck * 31 + ord(c) + len(c)) % 1000003
+        i += 1
+    }
+
+    mut pairCheck = 0
+    i = 0
+    while i + 2 <= units {
+        imut t = substring(s, i, i + 2)
+        ops += 1
+        pairCheck = (pairCheck * 37 + ord(t) * 3 + len(t)) % 1000003
+        i += 1
+    }
+
+    mut tripleCheck = 0
+    i = 0
+    while i + 3 <= units {
+        imut t = substring(s, i, i + 3)
+        ops += 1
+        tripleCheck = (tripleCheck * 43 + ord(t) * 5 + len(t)) % 1000003
+        i += 1
+    }
+
+    mut forCheck = 0
+    mut nuls = 0
+    mut lone = 0
+    for c in s {
+        ops += 1
+        forCheck = (forCheck * 41 + ord(c) + len(c)) % 1000003
+        if c == nul {
+            nuls += 1
+        }
+        if c == high || c == low {
+            lone += 1
+        }
+    }
+    println("mixed n=" + toString(n) + " units=" + toString(units))
+    println("operations=" + toString(ops))
+    println("char=" + toString(charCheck) + " pair=" + toString(pairCheck))
+    println("triple=" + toString(tripleCheck) + " for=" + toString(forCheck))
+    println("nuls=" + toString(nuls) + " lone=" + toString(lone))
+}

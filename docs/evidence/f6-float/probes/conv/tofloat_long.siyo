@@ -1,0 +1,1 @@
+fn main() { println(toFloat(5L)) }

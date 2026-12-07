@@ -1,0 +1,46 @@
+// floats as map keys and values: keys are Double (Double.equals/hashCode), so
+// 1, 1L and 1.0 are three keys, 0.0 and -0.0 two, every NaN one; float values
+// in typed maps, compound assignment on them, float-keyed literals.
+
+fn section0() {
+
+    imut nan = 0.0 / 0.0
+    mut m: Map<any, string> = {}
+    m[1] = "int"
+    m[1L] = "long"
+    m[1.0] = "float"
+    m[0.0] = "zero"
+    m[-0.0] = "negzero"
+    m[nan] = "nan1"
+    m[nan] = "nan2"
+    m[0.0 / 0.0] = "nan3"
+    println(len(m))
+    println(m)
+    println(m[1])
+    println(m[1L])
+    println(m[1.0])
+    println(m[-0.0])
+    println(m[nan])
+    println(m.has(2.0))
+    m.remove(1.0)
+    println(m)
+    mut v: Map<string, float> = {"a": 1.5, "b": 2}
+    v["c"] = 3
+    v["a"] += 1
+    println(v)
+    println(v["a"] + v["b"])
+    mut fk: Map<float, int> = {}
+    fk[1.5] = 1
+    fk[2.5] = 2
+    fk[1.5] += 10
+    println(fk)
+    println(fk.keys())
+    for k in fk { println(k) }
+    imut lit = {1.5: "x", 2: "y"}
+    println(lit)
+    println(lit[1.5])
+}
+
+fn main() {
+    section0()
+}

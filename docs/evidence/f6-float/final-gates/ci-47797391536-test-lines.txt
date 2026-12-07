@@ -1,0 +1,8 @@
+Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.55 s -- in siyollvm.nativegate.ModulesNativeTest
+Tests run: 124, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 72.46 s -- in siyollvm.nativegate.NativeCorpusTest
+Tests run: 69, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 33.53 s -- in siyollvm.nativegate.FloatOptLevelsNativeTest
+Tests run: 169, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 101.7 s -- in siyollvm.nativegate.GcStressNativeTest
+Tests run: 948, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 436, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0

@@ -1,0 +1,4 @@
+fn it(b: bool) -> int { if b { throw "boom" } return 1 }
+fn r(b: bool) -> float { return try { it(b) } catch e { 2.5 } }
+fn main() { println(r(false))
+println(r(true)) }

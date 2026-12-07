@@ -1,0 +1,88 @@
+// push(xs, v) of a float onto an array whose element type is declared
+// float or any: a struct field (of a struct-literal local, a typed local or
+// parameter, a nested struct), a function's declared return type, a declared
+// container's element or map value, a popped element. Each pushes onto the
+// same array the struct, container or caller holds. Workarounds for the
+// shapes still rejected (a struct in an inferred mut local or an inferred
+// array of structs): declare the type, or copy the array into a typed local.
+
+struct S {
+    xs: float[]
+    ys: any[]
+}
+
+struct Out {
+    s: S
+}
+
+fn add(s: S, v: float) {
+    push(s.xs, v)
+}
+
+mut g: float[] = [0.25]
+
+fn keep() -> float[] {
+    return g
+}
+
+fn section0() {
+    imut s = S { xs: [1.5], ys: [1] }
+    push(s.xs, 2.5)
+    push(s.ys, 3.5)
+    println(s.xs)
+    println(s.ys)
+    println(s.xs[1] + 1)
+    add(s, 0.0 / 0.0)
+    add(s, 1)
+    println(s.xs)
+    println(len(s.xs))
+    imut t: S = S { xs: [], ys: [] }
+    push(t.xs, -0.0)
+    println(t.xs)
+    imut o = Out { s: S { xs: [], ys: [] } }
+    push(o.s.xs, 0.5)
+    push(o.s.ys, 1.0 / 0.0)
+    println(o.s.xs)
+    println(o.s.ys)
+    push(keep(), 4.5)
+    println(g)
+}
+
+fn section1() {
+    imut xs: Array<float[]> = [[1.5], [2.5]]
+    push(xs[0], 3.5)
+    println(xs)
+    imut p = pop(xs)
+    push(p, 4.5)
+    println(p)
+    println(xs)
+    imut m: Map<string, float[]> = {"k": [1.5]}
+    push(m["k"], 3.5)
+    println(m)
+    imut a: Map<string, any[]> = {"k": ["x"]}
+    push(a["k"], 0.1)
+    println(a)
+}
+
+fn section2() {
+    mut u: S = S { xs: [1.5], ys: [] }
+    push(u.xs, 2.5)
+    println(u.xs)
+    mut v = S { xs: [9.5], ys: [] }
+    imut vx: float[] = v.xs
+    push(vx, 2.5)
+    println(v.xs)
+    imut ss: S[] = [S { xs: [], ys: [] }]
+    push(ss[0].xs, 1.5)
+    println(ss[0].xs)
+    imut rs = [S { xs: [], ys: [] }]
+    imut rx: float[] = rs[0].xs
+    push(rx, 7.5)
+    println(rs[0].xs)
+}
+
+fn main() {
+    section0()
+    section1()
+    section2()
+}

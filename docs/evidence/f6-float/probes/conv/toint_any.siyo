@@ -1,0 +1,4 @@
+fn main() {
+    imut a: any = 1.5
+    println(toInt(a))
+}

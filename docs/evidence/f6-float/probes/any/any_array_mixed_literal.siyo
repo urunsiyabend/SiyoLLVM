@@ -1,0 +1,4 @@
+fn main() {
+    mut xs: any[] = [1.5, 2]
+    println(xs)
+}

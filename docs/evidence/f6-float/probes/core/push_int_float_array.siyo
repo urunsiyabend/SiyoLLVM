@@ -1,0 +1,7 @@
+fn main() {
+    mut es: float[] = []
+    push(es, 1)
+    push(es, 2L)
+    println(es)
+    println(es[0] + 0.5)
+}

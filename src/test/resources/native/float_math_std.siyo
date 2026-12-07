@@ -1,0 +1,43 @@
+// std/math on the reference (plain Siyo over java.lang.StrictMath): sqrt is
+// exactly rounded; floor and ceil return int, i.e. toInt(StrictMath.floor(n))
+// (NaN -> 0, saturating); abs, min and max take and return int (abs of
+// MIN_VALUE is MIN_VALUE). Module functions do not widen arguments: sqrt(2)
+// is a bind error, so every argument here is a float. pow is out of scope
+// (StrictMath.pow is fdlibm) and is not exercised here.
+import "std/math"
+import "std/math" as m
+
+fn viaAny(a: any) -> float { return math.sqrt(a) }
+
+fn main() {
+    imut nan = 0.0 / 0.0
+    imut inf = 1.0 / 0.0
+    println(math.sqrt(2.0))
+    println(math.sqrt(-1.0))
+    println(math.sqrt(-0.0))
+    println(math.sqrt(inf))
+    println(math.sqrt(nan))
+    println(math.sqrt(0.0000000000000000000000000000001))
+    println(math.floor(2.5))
+    println(math.floor(-2.5))
+    println(math.floor(-0.0))
+    println(math.floor(nan))
+    println(math.floor(inf))
+    println(math.floor(-inf))
+    println(math.floor(3000000000.5))
+    println(math.ceil(2.1))
+    println(math.ceil(-2.9))
+    println(math.ceil(-0.5))
+    println(math.ceil(nan))
+    println(math.ceil(-3000000000.5))
+    println(math.abs(-3))
+    println(math.abs(0 - 2147483647 - 1))
+    println(math.min(3, -4))
+    println(math.max(3, -4))
+    println(typeName(math.floor(1.5)))
+    println(math.floor(1.5) + 1)
+    println(m.sqrt(9.0))
+    println(m.floor(9.99))
+    println(viaAny(2.25))
+    println(viaAny(4))
+}

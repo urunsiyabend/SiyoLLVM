@@ -1,0 +1,52 @@
+fn show(a: any) { println(a) }
+fn eq(a: any, b: any) -> bool { return a == b }
+fn id(a: any) -> any { return a }
+fn main() {
+    imut nan = 0.0 / 0.0
+    mut a: any = 1.5
+    println(a)
+    println(typeName(a))
+    show(2.5)
+    show(nan)
+    show(-0.0)
+    println(toString(a))
+    println("a=" + a)
+    println("$a")
+    println(eq(1.0, 1))
+    println(eq(1, 1.0))
+    println(eq(1.0, 1L))
+    println(eq(1.0, 1.0))
+    println(eq(nan, nan))
+    println(eq(0.0, -0.0))
+    println(eq(-0.0, -0.0))
+    println(eq(1.5, "1.5"))
+    println(eq(null, 1.5))
+    println(a == 1.5)
+    println(a != 1.5)
+    println(a == 1)
+    println(1.5 == a)
+    imut n: any = nan
+    println(n == nan)
+    println(n != nan)
+    imut z: any = 0.0
+    println(z == -0.0)
+    imut f: float = a
+    println(f + 1)
+    println(a + 1.0)
+    println(1.0 + a)
+    println(a * 2.0)
+    println(a < 2.0)
+    println(a > 2.0)
+    imut g: float = id(3.25)
+    println(g)
+    mut xs: any[] = []
+    push(xs, 1.5)
+    push(xs, 2)
+    push(xs, 3L)
+    push(xs, "s")
+    push(xs, nan)
+    println(xs)
+    println(xs[0] == 1.5)
+    imut b: any = 4
+    println(b == 4.0)
+}

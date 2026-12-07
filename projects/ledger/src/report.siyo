@@ -1,0 +1,252 @@
+// report: money formatting, sorting, padding and the report text
+// (FORMAT.md "Money format" and "Report file").
+import "ledger"
+import "std/strings"
+
+// [-]<integer>.<two digits>
+fn money(cents: long) -> string {
+    imut negative = cents < 0L
+    mut value = cents
+    if negative {
+        value = 0L - cents
+    }
+    imut whole = value / 100L
+    imut fraction = value % 100L
+    mut text = toString(whole) + "."
+    if fraction < 10L {
+        text += "0"
+    }
+    text += toString(fraction)
+    if negative {
+        text = "-" + text
+    }
+    return text
+}
+
+fn pad(s: string, width: int) -> string {
+    return strings.padRight(s, width, " ")
+}
+
+fn lpad(s: string, width: int) -> string {
+    return strings.padLeft(s, width, " ")
+}
+
+// Sorting: a stable bottom-up merge sort, hand-written because the `sort`
+// builtin takes a lambda, which SiyoLLVM does not support. O(n log n)
+// comparisons for n distinct names (an insertion sort was quadratic).
+// Each pass merges adjacent runs of `width` names from `src` into `dst`;
+// a merge takes the right run's name only when it comes strictly before the
+// left run's, so equal names keep their order (names here are distinct keys,
+// so the result is the same as any correct sort's).
+
+// Whether name `a` comes before `b`: UTF-16 order, ascending.
+fn nameBefore(a: string, b: string) -> bool {
+    return a < b
+}
+
+// Whether category `a` comes before `b`: net descending, then name ascending.
+fn categoryBefore(categories: Map<string, Category>, a: string, b: string) -> bool {
+    imut netA = categories[a].net
+    imut netB = categories[b].net
+    if netA != netB {
+        return netA > netB
+    }
+    return a < b
+}
+
+// A copy of `names`, the merge sort's second buffer.
+fn copyNames(names: string[]) -> string[] {
+    mut copy: string[] = []
+    for name in names {
+        push(copy, name)
+    }
+    return copy
+}
+
+// Merges src[lo..mid) and src[mid..hi) into dst[lo..hi), by nameBefore.
+fn mergeNames(src: string[], dst: string[], lo: int, mid: int, hi: int) {
+    mut i = lo
+    mut j = mid
+    for mut k = lo k < hi k = k + 1 {
+        if i < mid && (j >= hi || !nameBefore(src[j], src[i])) {
+            dst[k] = src[i]
+            i += 1
+        } else {
+            dst[k] = src[j]
+            j += 1
+        }
+    }
+}
+
+// Merges as mergeNames, by categoryBefore.
+fn mergeCategories(categories: Map<string, Category>, src: string[], dst: string[], lo: int, mid: int, hi: int) {
+    mut i = lo
+    mut j = mid
+    for mut k = lo k < hi k = k + 1 {
+        if i < mid && (j >= hi || !categoryBefore(categories, src[j], src[i])) {
+            dst[k] = src[i]
+            i += 1
+        } else {
+            dst[k] = src[j]
+            j += 1
+        }
+    }
+}
+
+fn minInt(a: int, b: int) -> int {
+    if a < b {
+        return a
+    }
+    return b
+}
+
+// Sorts `names` in place by UTF-16 order, ascending.
+fn sortNames(names: string[]) {
+    imut unused: Map<string, Category> = {}
+    sortBy(false, unused, names)
+}
+
+// Sorts category names in place into report order (net descending, then name).
+fn sortCategories(categories: Map<string, Category>, names: string[]) {
+    sortBy(true, categories, names)
+}
+
+// The merge sort: by categoryBefore over `categories` when `byCategory`,
+// else by nameBefore (and `categories` is not read).
+fn sortBy(byCategory: bool, categories: Map<string, Category>, names: string[]) {
+    imut n = len(names)
+    if n < 2 {
+        return
+    }
+    imut other = copyNames(names)
+    // Whether the sorted runs are in `names` (else in `other`).
+    mut inNames = true
+    mut width = 1
+    while width < n {
+        mut src = names
+        mut dst = other
+        if !inNames {
+            src = other
+            dst = names
+        }
+        for mut lo = 0 lo < n lo = lo + 2 * width {
+            imut mid = minInt(lo + width, n)
+            imut hi = minInt(lo + 2 * width, n)
+            if !byCategory {
+                mergeNames(src, dst, lo, mid, hi)
+            } else {
+                mergeCategories(categories, src, dst, lo, mid, hi)
+            }
+        }
+        inNames = !inNames
+        width = width * 2
+    }
+    if !inNames {
+        for mut k = 0 k < n k = k + 1 {
+            names[k] = other[k]
+        }
+    }
+}
+
+// The keys of a map as a string[].
+fn accountNames(accounts: Map<string, Account>) -> string[] {
+    mut names: string[] = []
+    for k in accounts.keys() {
+        push(names, k)
+    }
+    return names
+}
+
+fn categoryNames(categories: Map<string, Category>) -> string[] {
+    mut names: string[] = []
+    for k in categories.keys() {
+        push(names, k)
+    }
+    return names
+}
+
+fn accountLine(name: string, width: int, count: string, credits: string, debits: string, net: string) -> string {
+    return pad(name, width) + " " + lpad(count, 6) + " " + lpad(credits, 14) + " " + lpad(debits, 14) + " "
+        + lpad(net, 14) + "\n"
+}
+
+fn categoryLine(name: string, width: int, count: string, net: string) -> string {
+    return pad(name, width) + " " + lpad(count, 6) + " " + lpad(net, 14) + "\n"
+}
+
+// The net total of every accepted row.
+fn totalNet(book: Book) -> long {
+    mut net = 0L
+    for name in book.accounts.keys() {
+        imut account = book.accounts[name]
+        net += account.credits + account.debits
+    }
+    return net
+}
+
+// The whole report text; `source` is the input argument as given.
+fn render(book: Book, source: string) -> string {
+    mut out = "LEDGER REPORT\n"
+    out += "source: " + source + "\n"
+    out += "rows: " + book.accepted + " accepted, " + book.rejected + " rejected, " + ledger.total(book) + " total\n"
+    if book.accepted == 0 {
+        out += "period: none\n"
+    } else {
+        out += "period: " + book.minDate + " to " + book.maxDate + "\n"
+    }
+
+    imut names = accountNames(book.accounts)
+    sortNames(names)
+    mut width = 7
+    for name in names {
+        if len(name) > width {
+            width = len(name)
+        }
+    }
+    out += "\nACCOUNTS\n"
+    out += accountLine("ACCOUNT", width, "COUNT", "CREDITS", "DEBITS", "NET")
+    mut count = 0
+    mut credits = 0L
+    mut debits = 0L
+    for name in names {
+        // Read through `book.accounts`, not a local inferred from the field: the
+        // values of such a local are `any` and so are their fields (SUBSET.md,
+        // maps), and `credits + debits` on two `any`s is a bind error on the
+        // reference.
+        imut account = book.accounts[name]
+        out += accountLine(name, width, toString(account.count), money(account.credits), money(account.debits),
+            money(account.credits + account.debits))
+        count += account.count
+        credits += account.credits
+        debits += account.debits
+    }
+    out += accountLine("TOTAL", width, toString(count), money(credits), money(debits), money(credits + debits))
+
+    imut categories = book.categories
+    imut catNames = categoryNames(categories)
+    sortCategories(categories, catNames)
+    mut catWidth = 8
+    for name in catNames {
+        if len(name) > catWidth {
+            catWidth = len(name)
+        }
+    }
+    out += "\nCATEGORIES\n"
+    out += categoryLine("CATEGORY", catWidth, "COUNT", "NET")
+    for name in catNames {
+        // `categories` is inferred from a field: the declared type allows the
+        // member reads, whose values stay `any` (see ledger.accept).
+        imut category: Category = categories[name]
+        out += categoryLine(name, catWidth, toString(category.count), money(category.net))
+    }
+
+    out += "\nREJECTED\n"
+    if book.rejected == 0 {
+        out += "none\n"
+    } else {
+        for text in book.rejections {
+            out += text + "\n"
+        }
+    }
+    return out
+}
