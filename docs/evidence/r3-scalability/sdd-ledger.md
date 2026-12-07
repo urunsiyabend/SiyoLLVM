@@ -23,3 +23,4 @@ Task 2: controller verified string_index_scaling.expected via oracle: byte-ident
 Task 3: 3224e6b (merge sort), 02c3748 (sorting evidence: 40k keys old 17.66 s → new 1.17 s; oracle match), 58d9556 (docs); oracle-jvm diff -r clean; gates java 393, native 790
 Final review: no Critical; Important doc placeholders + Minor evidence wording; ONE fix wave cd57eb2 (repeat-run artefacts committed; controller verified input hashes match); scoped re-review: all addressed; two minor wording precisions applied by controller (docs only)
 Final gates at 39028c160167ae904a92813bc7370fddfbe01118: java 393+2, native 790+2 (IndexScaling 4, RuntimeStringIndex 2, GcStress 146, corpus 102, modules 17, ledger 27+27, MemoryBounds 8; 0 skipped), requires-clang OK, receipts rc 0 / oom 0
+Published: 4f1c358 (remote verified), CI run 47781244112 success (Java + Native; R3 suites ran, 0 skipped); fresh remote clone gates green (393+2 / 790+2)

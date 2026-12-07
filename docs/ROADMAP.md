@@ -25,7 +25,7 @@ Status legend: `done` (tested, reviewed, pushed, CI green at that head),
 |---|---|---|---|---|---|
 | R1 | Memory reclamation: non-moving mark-sweep collector (spec `docs/superpowers/specs/2026-11-25-memory-reclamation-design.md`) | F5 | done | a984cbc..e231e8e, pushed at f61099c; CI run 45564871470 green; fresh clone green | `docs/evidence/r1-gc/` (RED suite, collector, ledger ×1/×3/×10 against the oracle) |
 | R2 | Typing gaps met by applications: cross-module array element types, struct values via map-field locals | R1 | done | a8d52b1..e89ce49, pushed at 60b785f; CI run 45573214389 green; fresh clone green | `docs/evidence/r2-typing/` (probe matrix, RED log, probes, ledger ×1/×10 against the oracle) |
-| R3 | Scalability: linear non-ASCII UTF-16 indexing (offset index cache); ledger merge sort over distinct keys (plan `docs/superpowers/plans/2026-12-07-r3-scalability.md`; a native `sort` builtin is deferred: the reference's needs lambdas) | R1 | in progress (publishing) | 89cb29b..39028c1 | `docs/evidence/r3-scalability/` (RED suite, indexing wall time old vs new, ledger sorting old vs new against the oracle) |
+| R3 | Scalability: linear non-ASCII UTF-16 indexing (offset index cache); ledger merge sort over distinct keys (plan `docs/superpowers/plans/2026-12-07-r3-scalability.md`; a native `sort` builtin is deferred: the reference's needs lambdas) | R1 | done | 89cb29b..39028c1, pushed at 4f1c358; CI run 47781244112 green; fresh clone green | `docs/evidence/r3-scalability/` (RED suite, indexing wall time old vs new, ledger sorting old vs new against the oracle) |
 
 Historical baseline (supervisor acceptance, 2026-11-25, automation evidence `acceptance-20261125/`; not re-measured here):
 the ledger at 313 141 / 939 355 / 3 131 104 input bytes peaked at 28 404 / 81 620 / 268 416 KiB RSS (never-free).
@@ -143,8 +143,10 @@ See `docs/SUBSET.md`. Updated as features land.
 
 ## Continuity notes
 
-- Status (2026-12-07): R3 complete locally (reviewed; final fix wave), publishing: final gates, push, exact-head CI, fresh remote clone.
-  Ledger: `.superpowers/sdd/2026-12-07-r3-scalability/progress.md`.
+- Status (2026-12-07): R3 published at 4f1c358 (CI 47781244112 green, fresh remote clone green;
+  `docs/evidence/r3-scalability/`). The runtime-readiness slices R1–R3 are complete within the limits listed
+  above. Deferred: a native `sort` builtin (the reference's needs lambdas). Next candidates need an owner
+  priority call: float, sum types + match, lambdas.
 - Local clang 19 is provided in `$SIYOLLVM_CLANG`. `mvn` on this host is a memory-bounded wrapper; run other
   probes through `python3 ~/.hermes/automation/siyollvm/bounded.py -- CMD`.
 - SDD ledgers live in `.superpowers/sdd/<plan>/progress.md` (git-ignored).
