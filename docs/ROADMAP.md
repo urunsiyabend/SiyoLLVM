@@ -134,9 +134,9 @@ See `docs/SUBSET.md`. Updated as features land.
 
 ## Continuity notes
 
-- Status (2026-12-07): R3 Task 1 (counter + RED scaling suite) committed locally at 53a0d4d, not pushed
-  (native gate red until Task 2). Next: R3 Task 2 (UTF-16 offset index). Ledger:
-  `.superpowers/sdd/2026-12-07-r3-scalability/progress.md`.
+- Status (2026-12-07): R3 Tasks 1–2 reviewed locally (53a0d4d RED; d7ac535 index; b858d39 scaling evidence),
+  not pushed. Next: R3 Task 3 (ledger merge sort, docs), whole-feature review, final gates, fresh clone, publish.
+  Ledger: `.superpowers/sdd/2026-12-07-r3-scalability/progress.md`.
 - Local clang 19 is provided in `$SIYOLLVM_CLANG`. `mvn` on this host is a memory-bounded wrapper; run other
   probes through `python3 ~/.hermes/automation/siyollvm/bounded.py -- CMD`.
 - SDD ledgers live in `.superpowers/sdd/<plan>/progress.md` (git-ignored).
