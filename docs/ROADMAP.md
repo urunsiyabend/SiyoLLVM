@@ -123,8 +123,8 @@ after it; F5's status is in the table above.
   collection on every allocation) indexing is quadratic again. Two long strings whose headers hash to the
   same slot and are indexed alternately evict each other and rebuild on every operation. In every case an
   operation walks no more than it did before the index. Non-ASCII strings shorter than 64 UTF-16 units bypass
-  the index and each lookup walks from the start, bounded by 64 units per lookup; the ledger's CSV lines
-  are such strings, so that cost is linear in rows.
+  the index and each lookup walks from the start, bounded by 64 units per lookup; most of the ledger's CSV
+  lines are such strings (longer ones use the index), so that cost is linear in rows.
 - **Platform:** Linux with glibc, tested on x86_64 with clang 19 (CI ubuntu-24.04 and local 19.1.7); aarch64 and clang 15–18 are intended but untested (the code requires clang ≥ 15 for opaque pointers); no Windows or macOS.
 - **Single-threaded:** programs run on one program thread; no concurrency primitives.
 

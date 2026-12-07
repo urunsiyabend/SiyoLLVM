@@ -63,5 +63,5 @@ have non-ASCII names and 6 769 contain a supplementary character.
   (`index_scan_units` x2.01) and `collections` stay flat (31, 32, 33). At 20 000 and 40 000 the new
   sort is 11x and 15x faster than the old one (single runs). The remaining time is parsing, aggregation
   and the report, which both versions share; `collections` and `index_scan_units` are the same for both,
-  and `heap_peak_kb` differs by up to 225 KiB (at 5 000: 7 677 old, 7 902 new; at most 1 KiB from 20 000
-  on), the merge sort's second buffer.
+  and `heap_peak_kb` differs by up to 225 KiB (at 5 000: 7 677 old, 7 902 new; about 1 KiB from 20 000 on in
+  the single runs, up to 8 KiB between runs), the merge sort's second buffer.
