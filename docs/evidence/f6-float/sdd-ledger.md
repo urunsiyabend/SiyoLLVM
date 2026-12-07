@@ -27,3 +27,4 @@ NEXT: whole-feature review → fix wave → final gates → fresh clone → publ
 Final review: Important try int/float mix unverified + push rule doc + stale plan/comment; ONE fix wave 4854830 (31 try-mix shapes: reference runs most, native matched without emitter change, float_any_try_mix case; push rule extended via binder struct tables + float_core_push_declared; remaining limits documented)
 Final wave re-review: all addressed; controller documented same-name struct last-wins (docs only)
 Final gates at c57f7a11dfdbedd11cb1608abdfd1e664f46c4de: java 436+2, native 948+2 (FloatOptLevels 69, GcStress 169, corpus 124, modules 18; 0 skipped), requires-clang OK, receipts rc 0 / oom 0
+Published: a990414 (remote verified), CI run 47797391536 success (Java + Native; F6 suites ran, 0 skipped); fresh remote clone gates green (436+2 / 948+2)
