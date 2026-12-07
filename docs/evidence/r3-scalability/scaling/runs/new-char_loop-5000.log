@@ -1,0 +1,4 @@
+BOUNDED evidence=/home/urunsiyabend/.hermes/automation/siyollvm/bounded-runs/20261207-110720-931904791aa84d68b5867a15f339d023
+RESULT exe=/home/urunsiyabend/.hermes/cache/scratch/r3t2-scaling/new/char_loop n=5000 exit=0 wall=0.002 operations=5000 index_scan_units=319600
+BOUNDED accepted=True evidence=/home/urunsiyabend/.hermes/automation/siyollvm/bounded-runs/20261207-110720-931904791aa84d68b5867a15f339d023
+launcher_exit=0
