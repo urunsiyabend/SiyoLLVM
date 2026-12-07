@@ -384,6 +384,10 @@ static _Bool siyo_rt_units_match(const SiyoStr *s, const SiyoStr *t, _Bool at_en
     return match;
 }
 
+/* UTF-16 units siyo_rt_offset_of has walked over, in all: a deterministic
+   measure of indexing work, printed by SIYO_RT_STATS=1 as index_scan_units. */
+static uint64_t siyo_rt_index_scan_units;
+
 /* Byte offset of UTF-16 index unit (0..length) in s. When unit falls between
    the halves of a 4-byte sequence, *split is set and that sequence's start
    is returned. */
@@ -392,12 +396,13 @@ static int64_t siyo_rt_offset_of(const SiyoStr *s, int64_t unit, _Bool *split) {
     if (s->len == siyo_rt_str_utf16_len(s)) return unit; /* ASCII */
     const unsigned char *b = (const unsigned char *)s->data;
     int64_t i = 0;
-    for (int64_t u = 0; u < unit;) {
+    int64_t u = 0;
+    while (u < unit) {
         int n = siyo_rt_seq_len(b[i]);
         if (n == 4) {
             if (u + 1 == unit) {
                 *split = 1;
-                return i;
+                break;
             }
             u += 2;
         } else {
@@ -405,6 +410,7 @@ static int64_t siyo_rt_offset_of(const SiyoStr *s, int64_t unit, _Bool *split) {
         }
         i += n;
     }
+    siyo_rt_index_scan_units += (uint64_t)u;
     return i;
 }
 
@@ -1959,12 +1965,14 @@ static long siyo_rt_rss_peak_kb(void) {
 /* SIYO_RT_STATS=1: at exit, by whatever path, after stdout is flushed and
    after anything else the program wrote to stderr, one line of memory
    statistics: the collections run, the heap's peak (bytes in allocated
-   blocks, garbage not yet swept included) and the peak resident set. */
+   blocks, garbage not yet swept included), the peak resident set and the
+   UTF-16 units walked to turn string indexes into byte offsets. */
 static void siyo_rt_print_stats(void) {
     fflush(stdout);
     long rss_kb = siyo_rt_rss_peak_kb();
-    fprintf(stderr, "siyo-rt: collections=%llu heap_peak_kb=%llu rss_peak_kb=%ld\n",
-            (unsigned long long)siyo_gc_collection_count, (unsigned long long)(siyo_gc_heap_peak / 1024), rss_kb);
+    fprintf(stderr, "siyo-rt: collections=%llu heap_peak_kb=%llu rss_peak_kb=%ld index_scan_units=%llu\n",
+            (unsigned long long)siyo_gc_collection_count, (unsigned long long)(siyo_gc_heap_peak / 1024), rss_kb,
+            (unsigned long long)siyo_rt_index_scan_units);
     fflush(stderr);
 }
 

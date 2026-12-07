@@ -170,13 +170,15 @@ int or long argument of a builtin (`substring(s, a, 2)`, `chr(a)`,
   scan non-ASCII strings from the start on every call (ASCII strings are
   indexed directly), so a per-character loop over a long non-ASCII string is
   quadratic. With `SIYO_RT_STATS=1` in the environment, the program writes
-  `siyo-rt: collections=<c> heap_peak_kb=<h> rss_peak_kb=<r>` to stderr at
+  `siyo-rt: collections=<c> heap_peak_kb=<h> rss_peak_kb=<r> index_scan_units=<u>` to stderr at
   exit, whichever way it exits, as the last stderr line (`collections` is the
   number of collections run, `heap_peak_kb` the peak of the bytes in
   allocated heap blocks, garbage not yet swept included, array and map
   backing stores included; `rss_peak_kb` is the process's peak resident set, `VmHWM` from
   `/proc/self/status`, else `getrusage`'s `ru_maxrss`, which Linux carries
-  over from the parent across `fork` and `execve`).
+  over from the parent across `fork` and `execve`; `index_scan_units` is the
+  number of UTF-16 units walked, in all, to turn string indexes of non-ASCII
+  strings into byte offsets, a deterministic measure of indexing work).
 - An array's items are one block that
   doubles when full (at least 4; into a new block, the old one left to the
   collector), so `push` is amortised constant time; an

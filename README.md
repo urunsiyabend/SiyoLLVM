@@ -139,7 +139,7 @@ reach 4 MiB or the bytes still live after it, whichever is larger. Two
 environment variables help with testing:
 
 - `SIYO_RT_STATS=1` makes the program write
-  `siyo-rt: collections=<c> heap_peak_kb=<h> rss_peak_kb=<r>` as the last
+  `siyo-rt: collections=<c> heap_peak_kb=<h> rss_peak_kb=<r> index_scan_units=<u>` as the last
   stderr line at exit.
 - `SIYO_GC_STRESS=<n>` adds a collection every n allocations.
 

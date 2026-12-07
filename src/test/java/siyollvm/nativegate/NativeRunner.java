@@ -128,9 +128,9 @@ final class NativeRunner {
      * The {@code SIYO_RT_STATS=1} line split off the end of a program's stderr: its values, and the
      * stderr bytes the program wrote before it.
      */
-    record Stats(long collections, long heapPeakKb, long rssPeakKb, byte[] stderrBefore) {
+    record Stats(long collections, long heapPeakKb, long rssPeakKb, long indexScanUnits, byte[] stderrBefore) {
         private static final Pattern LINE = Pattern.compile(
-                "siyo-rt: collections=(\\d+) heap_peak_kb=(\\d+) rss_peak_kb=(\\d+)\n\\z");
+                "siyo-rt: collections=(\\d+) heap_peak_kb=(\\d+) rss_peak_kb=(\\d+) index_scan_units=(\\d+)\n\\z");
 
         static Stats split(byte[] stderr, String name) {
             // ISO-8859-1 maps bytes to chars one to one, so the split keeps the bytes exactly.
@@ -138,7 +138,7 @@ final class NativeRunner {
             Matcher m = LINE.matcher(text);
             assertTrue(m.find(), name + ": no stats line at the end of stderr: " + text);
             return new Stats(Long.parseLong(m.group(1)), Long.parseLong(m.group(2)), Long.parseLong(m.group(3)),
-                    text.substring(0, m.start()).getBytes(StandardCharsets.ISO_8859_1));
+                    Long.parseLong(m.group(4)), text.substring(0, m.start()).getBytes(StandardCharsets.ISO_8859_1));
         }
     }
 

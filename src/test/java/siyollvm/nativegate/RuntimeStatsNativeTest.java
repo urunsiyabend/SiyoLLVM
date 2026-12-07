@@ -20,16 +20,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * {@code SIYO_RT_STATS=1} makes a program write one line to stderr at exit,
- * {@code siyo-rt: collections=<c> heap_peak_kb=<h> rss_peak_kb=<r>}, as the
+ * {@code siyo-rt: collections=<c> heap_peak_kb=<h> rss_peak_kb=<r> index_scan_units=<u>}, as the
  * last stderr line and after stdout is flushed, on every way out: the end of
  * {@code main}, {@code os.exit}, an uncaught exception, a fatal runtime
  * error. Without the variable (or with another value) nothing changes.
+ * {@code index_scan_units} counts the UTF-16 units walked to turn string
+ * indexes into byte offsets: 0 for ASCII strings (indexed directly), and
+ * deterministic, so exact, for non-ASCII ones.
  */
 @Tag("native")
 class RuntimeStatsNativeTest {
     /** The stats line, as {@code MemoryBoundsNativeTest} parses it. */
     static final Pattern STATS = Pattern.compile(
-            "siyo-rt: collections=(\\d+) heap_peak_kb=(\\d+) rss_peak_kb=(\\d+)");
+            "siyo-rt: collections=(\\d+) heap_peak_kb=(\\d+) rss_peak_kb=(\\d+) index_scan_units=(\\d+)");
 
     private static Clang clang;
 
@@ -99,6 +102,43 @@ class RuntimeStatsNativeTest {
         long heapKb = Long.parseLong(stats.group(2));
         assertTrue(heapKb >= 2000, "heap_peak_kb " + heapKb);
         assertTrue(Long.parseLong(stats.group(1)) >= 1, "collections " + stats.group(1));
+    }
+
+    @Test
+    void asciiIndexingScansNothing() throws Exception {
+        Path exe = build("stats_ascii_index", """
+                fn main() {
+                    imut s = "hello, world"
+                    mut out = ""
+                    for c in s { out += c }
+                    println(out + s[4] + substring(s, 7, 12))
+                }
+                """);
+        Matcher stats = statsRun(exe, "hello, worldoworld\n", "", 0);
+        assertNoCollection(stats);
+        assertEquals("0", stats.group(4), "index_scan_units of ASCII indexing");
+    }
+
+    @Test
+    void nonAsciiIndexingCountsUnitsWalked() throws Exception {
+        // Each index walks from unit 0: substring(s, b, e) walks b then e units, s[i] is
+        // substring(s, i, i + 1). An index between the halves of a pair stops before the pair.
+        //   substring(e, 3, 5)   3 + 5 = 8   "éé"
+        //   e[2]                 2 + 3 = 5   "é"
+        //   substring(p, 2, 3)   1 + 3 = 4   p[2..3) starts inside the pair: its low half
+        //   substring(p, 0, 1)   0 + 1 = 1   "a"
+        // In all 18; begin == end and len() walk nothing. (The Java unicode escapes put U+1F600 in the source.)
+        Path exe = build("stats_index_units", """
+                fn main() {
+                    imut e = "éééééé"
+                    imut p = "a\uD83D\uDE00b"
+                    println(substring(e, 3, 5) + e[2] + substring(p, 0, 1))
+                    println(len(substring(p, 2, 3)) + len(substring(e, 4, 4)) + len(e))
+                }
+                """);
+        Matcher stats = statsRun(exe, "éééa\n7\n", "", 0);
+        assertNoCollection(stats);
+        assertEquals("18", stats.group(4), "index_scan_units");
     }
 
     @Test
