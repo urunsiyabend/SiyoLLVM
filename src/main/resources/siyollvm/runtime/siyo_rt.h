@@ -453,6 +453,19 @@ SiyoStr *siyo_rt_os_cwd(void);
 _Noreturn void siyo_rt_os_exit(int32_t code);
 
 /*
+ * std/math (int abs/min/max as Math's; floor and ceil are Java's (int) cast
+ * of StrictMath.floor/ceil: NaN gives 0, out of range saturates). Never raise.
+ * None of these, nor siyo_rt_fmod, calls libm, which is not linked.
+ */
+int32_t siyo_rt_math_abs(int32_t n);
+int32_t siyo_rt_math_min(int32_t a, int32_t b);
+int32_t siyo_rt_math_max(int32_t a, int32_t b);
+int32_t siyo_rt_math_floor(double n);
+int32_t siyo_rt_math_ceil(double n);
+/* x % y on floats: C's fmod (Java's DREM), exact. */
+double siyo_rt_fmod(double x, double y);
+
+/*
  * Collector memory (see "memory" in siyo_rt.c). A zeroed block of size bytes,
  * never NULL (failure is java.lang.OutOfMemoryError), never freed explicitly:
  * a collection, which may run inside either call, reclaims it once no root

@@ -104,6 +104,24 @@ public final class Clang {
      * reported.
      */
     public void compile(Path ll, Path exe) throws ToolchainException {
+        compile(ll, exe, DEFAULT_OPTIMIZATION);
+    }
+
+    /** The optimisation level of {@link #compile(Path, Path)}, the CLI's. */
+    public static final String DEFAULT_OPTIMIZATION = "-O1";
+
+    /** The levels {@link #compile(Path, Path, String)} takes. */
+    private static final List<String> OPTIMIZATIONS = List.of("-O0", "-O1", "-O2", "-O3");
+
+    /**
+     * As {@link #compile(Path, Path)}, at optimisation level {@code optimization}
+     * ({@code -O0} to {@code -O3}) instead of {@link #DEFAULT_OPTIMIZATION}. For
+     * tests that check a program's behaviour does not depend on the level.
+     */
+    public void compile(Path ll, Path exe, String optimization) throws ToolchainException {
+        if (!OPTIMIZATIONS.contains(optimization)) {
+            throw new IllegalArgumentException("optimisation level " + optimization + " is not one of " + OPTIMIZATIONS);
+        }
         Path runtimeDirectory;
         try {
             runtimeDirectory = Files.createTempDirectory(exe.toAbsolutePath().getParent(), ".siyo-rt");
@@ -117,7 +135,7 @@ public final class Clang {
             } catch (IOException e) {
                 throw new ToolchainException("could not write the runtime source: " + e.getMessage());
             }
-            Result result = run(List.of(_executable.toString(), "-O1", "-fverify-intermediate-code", "-w",
+            Result result = run(List.of(_executable.toString(), optimization, "-fverify-intermediate-code", "-w",
                     "-x", "ir", ll.toString(), "-x", "c", "-std=c11", runtime.toString(),
                     "-pthread", "-o", exe.toString()), _timeouts.compile());
             if (result.exitCode() != 0) {

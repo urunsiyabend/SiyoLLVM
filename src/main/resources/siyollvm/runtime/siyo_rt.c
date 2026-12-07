@@ -3282,3 +3282,101 @@ _Noreturn void siyo_rt_os_exit(int32_t code) {
     fflush(NULL);
     exit(code);
 }
+
+/* ---- std/math and float % ------------------------------------------------- */
+
+/* Math.abs(int): the smallest int is its own absolute value (two's complement wrap). */
+int32_t siyo_rt_math_abs(int32_t n) {
+    return n < 0 ? (int32_t)(0u - (uint32_t)n) : n;
+}
+
+int32_t siyo_rt_math_min(int32_t a, int32_t b) {
+    return a < b ? a : b;
+}
+
+int32_t siyo_rt_math_max(int32_t a, int32_t b) {
+    return a > b ? a : b;
+}
+
+/*
+ * (int) StrictMath.floor(n). NaN is 0; floor(n) is at least 2^31 - 1 exactly
+ * when n is, and below -2^31 exactly when n is, which saturate. In between,
+ * the C cast truncates toward zero, one too high for a negative non-integer.
+ */
+int32_t siyo_rt_math_floor(double n) {
+    if (n != n) return 0;
+    if (n >= 2147483647.0) return INT32_MAX;
+    if (n < -2147483648.0) return INT32_MIN;
+    int32_t t = (int32_t)n;
+    return (double)t > n ? t - 1 : t;
+}
+
+/* (int) StrictMath.ceil(n), as floor with the directions swapped. */
+int32_t siyo_rt_math_ceil(double n) {
+    if (n != n) return 0;
+    if (n > 2147483647.0) return INT32_MAX;
+    if (n <= -2147483648.0) return INT32_MIN;
+    int32_t t = (int32_t)n;
+    return (double)t < n ? t + 1 : t;
+}
+
+/*
+ * fmod(x, y), exactly (the result is always representable): musl's
+ * src/math/fmod.c (MIT licence), by long division on the significands. The
+ * result has x's sign; y = ±0, a NaN operand or an infinite x give NaN, an
+ * infinite y gives x.
+ */
+double siyo_rt_fmod(double x, double y) {
+    union { double f; uint64_t i; } ux = {x}, uy = {y};
+    int ex = (int)(ux.i >> 52 & 0x7ff);
+    int ey = (int)(uy.i >> 52 & 0x7ff);
+    uint64_t sx = ux.i >> 63;
+    uint64_t i;
+    uint64_t uxi = ux.i;
+
+    if (uy.i << 1 == 0 || y != y || ex == 0x7ff) return (x * y) / (x * y);
+    if (uxi << 1 <= uy.i << 1) {
+        if (uxi << 1 == uy.i << 1) return 0 * x;
+        return x;
+    }
+    /* Normalize the significands. */
+    if (!ex) {
+        for (i = uxi << 12; i >> 63 == 0; ex--, i <<= 1) {}
+        uxi <<= -ex + 1;
+    } else {
+        uxi &= -1ULL >> 12;
+        uxi |= 1ULL << 52;
+    }
+    if (!ey) {
+        for (i = uy.i << 12; i >> 63 == 0; ey--, i <<= 1) {}
+        uy.i <<= -ey + 1;
+    } else {
+        uy.i &= -1ULL >> 12;
+        uy.i |= 1ULL << 52;
+    }
+    /* x mod y */
+    for (; ex > ey; ex--) {
+        i = uxi - uy.i;
+        if (i >> 63 == 0) {
+            if (i == 0) return 0 * x;
+            uxi = i;
+        }
+        uxi <<= 1;
+    }
+    i = uxi - uy.i;
+    if (i >> 63 == 0) {
+        if (i == 0) return 0 * x;
+        uxi = i;
+    }
+    for (; uxi >> 52 == 0; uxi <<= 1, ex--) {}
+    /* Scale the result. */
+    if (ex > 0) {
+        uxi -= 1ULL << 52;
+        uxi |= (uint64_t)ex << 52;
+    } else {
+        uxi >>= -ex + 1;
+    }
+    uxi |= sx << 63;
+    ux.i = uxi;
+    return ux.f;
+}

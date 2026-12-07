@@ -58,13 +58,13 @@ class GcStressNativeTest {
     /**
      * Corpus and module cases that allocate nothing at all: they compute with ints, longs, doubles and bools, print
      * those and string literals (static, never heap), and fail, if at all, with static messages, so
-     * the collector never runs. Measured 2026-11-25 (float_core_compare 2026-12-07): at n = 1 the collection comes
-     * before every allocation, so {@code collections=0} at n = 1 means exactly zero allocations. These are checked
+     * the collector never runs. Measured 2026-11-25 (float_core_compare, float_conv_toint 2026-12-07):
+     * at n = 1 the collection comes before every allocation, so {@code collections=0} at n = 1 means exactly zero allocations. These are checked
      * for {@code collections == 0}; a case that starts allocating fails and must leave this set.
      */
     private static final Set<String> NO_ALLOCATION = Set.of(
             "any_null_literal", "any_unbox_null", "arith_edges", "dead_code", "div_zero_int", "div_zero_long",
-            "float_core_compare",
+            "float_conv_toint", "float_core_compare",
             "fall_off_return", "fall_off_return_defaults", "globals_init_order", "loops", "modules_init_error",
             "nested_functions", "null_global_string", "nul_strings", "ord_empty", "parse_long_null",
             "print_all_types", "recursion", "rem_zero", "short_circuit", "stack_overflow", "string_parse",

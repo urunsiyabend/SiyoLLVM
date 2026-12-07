@@ -1,0 +1,43 @@
+// SiyoLLVM's std/math: the public signatures of SiyoCompiler 0.9.0's std/math.
+// Every body here is a stub; the functions are native intrinsics bound by
+// this file's classpath identity, classpath:std/math.siyo. As on the
+// reference, abs, min and max take and return int (abs of the smallest int is
+// itself), sqrt is correctly rounded, and floor and ceil return int, Java's
+// (int) cast of the double result (NaN gives 0, out of range saturates).
+
+pub fn abs(n: int) -> int {
+    error("SiyoLLVM intrinsic")
+    return 0
+}
+
+pub fn min(a: int, b: int) -> int {
+    error("SiyoLLVM intrinsic")
+    return 0
+}
+
+pub fn max(a: int, b: int) -> int {
+    error("SiyoLLVM intrinsic")
+    return 0
+}
+
+// Not supported by SiyoLLVM (rejected at compile time): the reference's
+// StrictMath.pow is fdlibm, which the C library does not reproduce bit for bit.
+pub fn pow(base: float, exp: float) -> float {
+    error("SiyoLLVM intrinsic")
+    return 0.0
+}
+
+pub fn sqrt(n: float) -> float {
+    error("SiyoLLVM intrinsic")
+    return 0.0
+}
+
+pub fn floor(n: float) -> int {
+    error("SiyoLLVM intrinsic")
+    return 0
+}
+
+pub fn ceil(n: float) -> int {
+    error("SiyoLLVM intrinsic")
+    return 0
+}

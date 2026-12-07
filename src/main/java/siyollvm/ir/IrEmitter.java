@@ -61,7 +61,7 @@ import java.util.Map;
  * value-returning function returns the type's default.
  *
  * <p>A float is an LLVM {@code double}, with Java's double semantics: plain
- * {@code fadd}/{@code fsub}/{@code fmul}/{@code fdiv}/{@code frem} with no
+ * {@code fadd}/{@code fsub}/{@code fmul}/{@code fdiv} (and an exact fmod for {@code %}) with no
  * fast-math flags, an int or long operand widened by {@code sitofp}, and the
  * JVM backend's DCMPG comparisons (see {@code floating}).
  *
@@ -868,20 +868,25 @@ public final class IrEmitter {
     /**
      * float arithmetic and comparison, the other operand widened (I2D, L2D)
      * first. No fast-math flags, so nothing is reassociated or contracted;
-     * frem is C's fmod, as DREM is. The JVM backend compares with DCMPG, which
-     * gives 1 when either side is NaN, then branches on the result: so
+     * {@code %} is C's fmod, as DREM is, computed exactly by the runtime's
+     * {@code siyo_rt_fmod} (frem lowers to a call to libm, which is not
+     * linked). The JVM backend compares with DCMPG, which gives 1 when either side is NaN, then branches on the result: so
      * {@code >} and {@code >=} hold for a NaN operand (unordered-or-greater),
      * {@code <}, {@code <=} and {@code ==} do not, and {@code !=} does.
      */
     private Value floating(BoundBinaryOperatorType op, Value left, Value right) {
         String l = coerce(left, Double.class).ref();
         String r = coerce(right, Double.class).ref();
+        if (op == BoundBinaryOperatorType.Modulo) {
+            // frem would lower to a call to libm's fmod, which is not linked.
+            return new Value(instruction("call double @siyo_rt_fmod(double " + l + ", double " + r + ")"),
+                    Double.class);
+        }
         String arithmetic = switch (op) {
             case Addition -> "fadd";
             case Subtraction -> "fsub";
             case Multiplication -> "fmul";
             case Division -> "fdiv";
-            case Modulo -> "frem";
             default -> null;
         };
         if (arithmetic != null) return new Value(instruction(arithmetic + " double " + l + ", " + r), Double.class);
@@ -1000,6 +1005,17 @@ public final class IrEmitter {
 
         if (function == BuiltinFunctions.TO_LONG) {
             return coerce(requireType(expression(call.getArguments().get(0)), Integer.class), Long.class);
+        }
+        if (function == BuiltinFunctions.TO_INT) {
+            // D2I: truncates toward zero, NaN gives 0 and out of range saturates. fptosi
+            // would be poison there; llvm.fptosi.sat is defined as exactly Java's cast.
+            Value value = requireType(expression(call.getArguments().get(0)), Double.class);
+            return new Value(instruction("call i32 @llvm.fptosi.sat.i32.f64(double " + value.ref() + ")"),
+                    Integer.class);
+        }
+        if (function == BuiltinFunctions.TO_FLOAT || function == BuiltinFunctions.TO_DOUBLE) {
+            // I2D, exact.
+            return coerce(requireType(expression(call.getArguments().get(0)), Integer.class), Double.class);
         }
         if (function == BuiltinFunctions.TO_INT_LONG) {
             Value value = requireType(expression(call.getArguments().get(0)), Long.class);

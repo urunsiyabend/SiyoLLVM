@@ -78,6 +78,12 @@ final class NativeRunner {
      */
     static Stats buildRunAndCompare(Clang clang, Path source, String name, String group, Map<String, String> extraEnv)
             throws Exception {
+        return buildRunAndCompare(clang, source, name, group, extraEnv, Clang.DEFAULT_OPTIMIZATION);
+    }
+
+    /** As above, with clang at optimisation level {@code optimization} ({@code -O0} … {@code -O3}). */
+    static Stats buildRunAndCompare(Clang clang, Path source, String name, String group, Map<String, String> extraEnv,
+            String optimization) throws Exception {
         Path expectedOut = sibling(source, ".expected");
         assertTrue(Files.isRegularFile(expectedOut), "missing " + expectedOut);
         byte[] expectedStdout = Files.readAllBytes(expectedOut);
@@ -96,7 +102,7 @@ final class NativeRunner {
         Path ll = work.resolve(name + ".ll");
         Path exe = work.resolve(name);
         Files.writeString(ll, ir.ir(), StandardCharsets.UTF_8);
-        clang.compile(ll, exe);
+        clang.compile(ll, exe, optimization);
 
         Path runDir = freshRunDirectory(work, source.resolveSibling("files"));
         Path argsFile = sibling(source, ".args");

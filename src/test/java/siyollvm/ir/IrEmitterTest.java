@@ -38,9 +38,12 @@ class IrEmitterTest {
         for (String predicate : List.of("olt", "ole", "ugt", "uge", "oeq", "une")) {
             assertEquals(1, count(ir, "fcmp " + predicate + " double "), predicate + "\n" + ir);
         }
-        for (String op : List.of("fadd", "fsub", "fmul", "fdiv", "frem")) {
+        for (String op : List.of("fadd", "fsub", "fmul", "fdiv")) {
             assertTrue(Pattern.compile("= " + op + " double %").matcher(ir).find(), op + "\n" + ir);
         }
+        // % is the runtime's exact fmod: frem would lower to a call to libm, which is not linked.
+        assertTrue(ir.contains("= call double @siyo_rt_fmod(double %"), ir);
+        assertFalse(ir.contains("frem"), ir);
         assertFalse(Pattern.compile("\\b(fast|nnan|ninf|nsz|arcp|contract|afn|reassoc)\\b").matcher(ir).find(), ir);
         assertTrue(ir.contains("sitofp i32 "), ir);
         assertTrue(ir.contains("sitofp i64 "), ir);
@@ -144,6 +147,17 @@ class IrEmitterTest {
         String ir = emit("fn main() { mut i = 7 mut l = 8L println(toLong(i)) println(toInt(l)) }");
         assertTrue(ir.contains("sext i32 "), ir);
         assertTrue(ir.contains("trunc i64 "), ir);
+    }
+
+    // toInt(float) is Java's D2I: fptosi is poison for NaN and out-of-range
+    // values, llvm.fptosi.sat saturates and gives 0 for NaN, as D2I does.
+    @Test
+    void floatConversionsAreInlineAndSaturating() {
+        String ir = emit("fn main() { mut f = 2.5 mut i = 3 println(toInt(f)) println(toFloat(i) + toDouble(i)) }");
+        assertTrue(ir.contains("= call i32 @llvm.fptosi.sat.i32.f64(double %"), ir);
+        assertFalse(Pattern.compile("= fptosi ").matcher(ir).find(), ir);
+        assertEquals(2, count(ir, "sitofp i32 "), ir);
+        assertTrue(ir.contains("declare i32 @llvm.fptosi.sat.i32.f64(double)"), ir);
     }
 
     @Test

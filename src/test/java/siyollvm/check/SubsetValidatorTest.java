@@ -62,7 +62,7 @@ class SubsetValidatorTest {
             fn main() { mut f = fn(x: int) -> int { x } println(f(1)) }     | lambdas are
             fn main() { println(len(5)) }                                   | len() on int is
             fn main() { println(len(true)) }                                | len() on bool is
-            fn main() { println(toInt(2.5)) }                               | the builtin toInt() is
+            fn main() { println(typeOf(2.5)) }                              | the builtin typeOf() is
             fn main() -> int { return 1 }                                    | entry points returning a value are
             fn init() -> int { return 1 } fn main() { }                      | entry points returning a value are
             """)
@@ -135,6 +135,12 @@ class SubsetValidatorTest {
             fn main() { mut m: Map<string, float> = {"a": 1} m["b"] = 2 m["a"] += 0.5 println(m) }
             fn main() { mut xs: float[] = [] push(xs, 1) println(pop(xs) + xs[0] + len(xs)) }
             mut g: float = 1 fn main() { g += 0.5 println(g) }
+            fn main() { println(toInt(2.5) + toInt(0.0 / 0.0) + toInt(5) + toInt(5L) + toInt("5")) }
+            fn main() { println(toFloat(3) + toDouble(-4)) }
+            fn f(x: float) -> int { return toInt(x) } fn main() { println(f(toFloat(1))) }
+            `import "std/math" fn main() { println(math.sqrt(2.0) + math.floor(-2.5) + math.ceil(2.5)) }`
+            `import "std/math" fn main() { println(math.abs(-3) + math.min(1, 2) + math.max(1, 2)) }`
+            `import "std/math" as m fn f(a: any) -> float { return m.sqrt(a) } fn main() { println(f(4)) }`
             """)
     void floatsAreSupported(String source) {
         assertEquals(List.of(), validate(source));
@@ -295,7 +301,10 @@ class SubsetValidatorTest {
             fn main() { mut a: any = true while a { println(1) } }             | conditions of type any are
             fn main() { mut a: any = 1 println(toLong(a)) }                    | arguments of type any to toLong() are
             fn main() { mut a: any = "1" println(parseLong(a)) }               | arguments of type any to parseLong() are
-            fn main() { mut a: any = "1" println(toInt(a)) }                   | the builtin toInt() is
+            fn main() { mut a: any = "1" println(toInt(a)) }                   | arguments of type any to toInt() are
+            fn main() { mut a: any = 1.5 println(toInt(a)) }                   | arguments of type any to toInt() are
+            fn main() { mut a: any = 1 println(toFloat(a)) }                   | arguments of type any to toFloat() are
+            fn main() { mut a: any = 1 println(toDouble(a)) }                  | arguments of type any to toDouble() are
             fn main() { mut a: any = 1 println(substring("ab", a, 2)) }        | arguments of type any to substring() are
             fn main() { mut a: any = 65 println(chr(a)) }                      | arguments of type any to chr() are
             fn main() { mut a: any = 1 a = 2 println(a) }                      | assignments of int to any are
@@ -613,6 +622,20 @@ class SubsetValidatorTest {
                 "main.siyo(3, 11): [llvm] calls to m.ok, which names no single module function, are not supported by SiyoLLVM",
                 "main.siyo(4, 11): [llvm] m.tag, which names no module global, is not supported by SiyoLLVM"),
                 diagnostics);
+    }
+
+    // StrictMath.pow is fdlibm's, which no C library function reproduces bit for bit.
+    @Test
+    void mathPowIsRejected() {
+        String source = """
+                import "std/math"
+                fn main() {
+                  println(math.pow(2.0, 10.0))
+                  println(math.sqrt(4.0))
+                }
+                """;
+        List<String> diagnostics = validate(source).stream().map(SourceDiagnostic::format).toList();
+        assertEquals(List.of("v.siyo(3, 11): [llvm] std/math.pow() is not supported by SiyoLLVM"), diagnostics);
     }
 
     @Test

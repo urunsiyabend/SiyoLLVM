@@ -150,6 +150,23 @@ class ClangTest {
         assertEquals(List.of(), runtimeDirectories(out));
     }
 
+    // The test-only entry with an optimisation level changes that one argument and nothing else.
+    @Test
+    void compileAtAnOptimisationLevelReplacesOnlyTheLevel() throws Exception {
+        Path out = Files.createDirectories(dir.resolve("out"));
+        Path ll = dir.resolve("x.ll");
+        Path exe = out.resolve("x");
+        Clang clang = Clang.locate(Optional.of(recordingClang("")), Map.of());
+        clang.compile(ll, exe, "-O0");
+        List<String> args = recordedArgs();
+        assertEquals(13, args.size(), args.toString());
+        assertEquals(List.of("-O0", "-fverify-intermediate-code", "-w", "-x", "ir", ll.toString(), "-x", "c",
+                "-std=c11", args.get(9), "-pthread", "-o", exe.toString()), args);
+        assertEquals(List.of(), runtimeDirectories(out));
+        assertThrows(IllegalArgumentException.class, () -> clang.compile(ll, exe, "-Ofast"));
+        assertThrows(IllegalArgumentException.class, () -> clang.compile(ll, exe, "-O1 -ffast-math"));
+    }
+
     @Test
     void failedCompileRemovesTheRuntimeCopy() throws Exception {
         Path out = Files.createDirectories(dir.resolve("out"));

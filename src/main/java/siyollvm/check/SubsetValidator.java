@@ -191,6 +191,7 @@ public final class SubsetValidator {
                 BuiltinFunctions.TRIM, BuiltinFunctions.TO_UPPER, BuiltinFunctions.TO_LOWER,
                 BuiltinFunctions.CHR, BuiltinFunctions.ORD, BuiltinFunctions.PARSE_INT, BuiltinFunctions.PARSE_LONG,
                 BuiltinFunctions.PARSE_FLOAT, BuiltinFunctions.TO_LONG, BuiltinFunctions.TO_INT_LONG, BuiltinFunctions.TO_INT_STR,
+                BuiltinFunctions.TO_INT, BuiltinFunctions.TO_FLOAT, BuiltinFunctions.TO_DOUBLE,
                 BuiltinFunctions.RANGE, BuiltinFunctions.SPLIT));
     }
 
