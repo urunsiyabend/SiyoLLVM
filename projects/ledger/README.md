@@ -39,7 +39,7 @@ The same sources run on the JVM reference: `java -jar siyo-compiler-0.9.0.jar ru
 | `src/csv.siyo` | splitting one line into fields (quoted and unquoted), `Split` |
 | `src/model.siyo` | `Transaction`, row validation in FORMAT.md's order, amount parsing into cents |
 | `src/ledger.siyo` | `Book`, `Account`, `Category`: aggregation into maps of structs |
-| `src/report.siyo` | money format, sorting (insertion sort), padding, the report text |
+| `src/report.siyo` | money format, sorting (merge sort), padding, the report text |
 
 ## Tests
 
