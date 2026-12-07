@@ -17,7 +17,7 @@ Status legend: `done` (tested, reviewed, pushed, CI green at that head),
 | F3c | Maps (insertion-ordered) | F3a | done | e8b52be..2018ca3, pushed at 552d5ba | `docs/evidence/f3c-maps/`; CI run 42340020516 green at 552d5ba |
 | F4 | User modules; native `std/io`, `std/os`, `std/strings` | F3a–c | done | edafc1a..b0cce71, pushed at 242c7ac | `docs/evidence/f4-modules/`; CI run 42343930723 green at 242c7ac |
 | F5 | `projects/ledger` application + independent oracles | F4 | done | 134bd0d..9f0ecf3, pushed at c317efb | `docs/evidence/f5-ledger/`; CI run 42346474485 green at c317efb; fresh clone gates green (`docs/evidence/milestone/`) |
-| F6 | `float` (Java `double`): literals, arithmetic, comparison, conversions, `Double.toString`, any/maps/containers, `std/math` exact subset (plan `docs/superpowers/plans/2026-12-07-f6-float.md`) | R3 | in progress (publishing) | 4836e7f..<set at publication> | `docs/evidence/f6-float/` (probe matrix, RED cases); `FloatOptLevelsNativeTest` (-O0/-O1/-O2) |
+| F6 | `float` (Java `double`): literals, arithmetic, comparison, conversions, `Double.toString`, any/maps/containers, `std/math` exact subset (plan `docs/superpowers/plans/2026-12-07-f6-float.md`) | R3 | in progress (publishing) | 4836e7f..c57f7a1 | `docs/evidence/f6-float/` (probe matrix, RED cases); `FloatOptLevelsNativeTest` (-O0/-O1/-O2) |
 | — | sum types + match, lambdas, sets | after F6 | planned | | |
 
 ## Runtime readiness (goal: `docs/RUNTIME_READINESS_GOAL.md`, renewed 2026-11-25)

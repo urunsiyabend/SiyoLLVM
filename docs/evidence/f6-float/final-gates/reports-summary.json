@@ -1,0 +1,368 @@
+{
+ "java-surefire": {
+  "suites": 12,
+  "tests": 436,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "per_suite": [
+   [
+    "siyollvm.CompilerTest",
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.ExamplesCompileTest",
+    6,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.SnapshotManifestTest",
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.check.SubsetValidatorTest",
+    282,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.cli.CliProcessTest",
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.cli.MainTest",
+    26,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.frontend.FrontendTest",
+    25,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.ir.IrEmitterTest",
+    66,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.ir.RuntimeIrTest",
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.ir.RuntimeMemoryAuditTest",
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.toolchain.ClangTest",
+    15,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.toolchain.RuntimeSourceTest",
+    3,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "java-failsafe": {
+  "suites": 1,
+  "tests": 2,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "per_suite": [
+   [
+    "siyollvm.cli.LauncherIT",
+    2,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "java-receipt": {
+  "accepted": "True",
+  "evidence": "/home/urunsiyabend/.hermes/automation/siyollvm/bounded-runs/20261207-130547-24b139d9b4ba403d8d591bdfbe32033b",
+  "returncode": 0,
+  "oom_kill_delta": 0
+ },
+ "java-exit": "0",
+ "native-surefire": {
+  "suites": 31,
+  "tests": 948,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "per_suite": [
+   [
+    "siyollvm.CompilerTest",
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.ExamplesCompileTest",
+    6,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.SnapshotManifestTest",
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.check.SubsetValidatorTest",
+    282,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.cli.CliProcessTest",
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.cli.MainTest",
+    26,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.frontend.FrontendTest",
+    25,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.ir.IrEmitterTest",
+    66,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.ir.RuntimeIrTest",
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.ir.RuntimeMemoryAuditTest",
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.CliNativeTest",
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.FloatOptLevelsNativeTest",
+    69,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.GcStressNativeTest",
+    169,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.IndexScalingNativeTest",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.LedgerAppNativeTest",
+    27,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.LedgerOracleNativeTest",
+    27,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.MapNullNativeTest",
+    11,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.MemoryBoundsNativeTest",
+    8,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.ModulesNativeTest",
+    18,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.NativeCorpusTest",
+    124,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.NativeExamplesTest",
+    6,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.RuntimeArraysNativeTest",
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.RuntimeBuildNativeTest",
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.RuntimeGcNativeTest",
+    8,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.RuntimeStatsNativeTest",
+    7,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.RuntimeStringIndexNativeTest",
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.RuntimeStringsNativeTest",
+    2,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.StackGuardNativeTest",
+    3,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.nativegate.StringBuiltinsNativeTest",
+    20,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.toolchain.ClangTest",
+    15,
+    0,
+    0,
+    0
+   ],
+   [
+    "siyollvm.toolchain.RuntimeSourceTest",
+    3,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "native-failsafe": {
+  "suites": 1,
+  "tests": 2,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "per_suite": [
+   [
+    "siyollvm.cli.LauncherIT",
+    2,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "native-receipt": {
+  "accepted": "True",
+  "evidence": "/home/urunsiyabend/.hermes/automation/siyollvm/bounded-runs/20261207-130555-b17a383d720d4ee5a14e8eae0b367d02",
+  "returncode": 0,
+  "oom_kill_delta": 0
+ },
+ "native-exit": "0",
+ "requires-clang-exit": "0"
+}
