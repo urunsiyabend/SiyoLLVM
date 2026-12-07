@@ -193,6 +193,9 @@ Siyabend Ürün. Why each file is there and how to update the snapshot is in
 snapshot drifts from its checksum manifest. SiyoLLVM adds no licence terms
 for these files.
 
+Third-party code in the runtime (musl's `fmod`, MIT) is listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 Two pieces of SiyoLLVM's own code follow the reference and must be checked
 when the snapshot is updated: `Frontend.Imports.moduleClassName` copies
 siyoc's package-private `ModuleHandler.moduleClassName` (how it names a

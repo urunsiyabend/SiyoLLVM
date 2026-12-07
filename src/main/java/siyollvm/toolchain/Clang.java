@@ -26,6 +26,12 @@ public final class Clang {
     public static final int MINIMUM_MAJOR_VERSION = 15;
     public static final String ENV_VARIABLE = "SIYOLLVM_CLANG";
 
+    /** The optimisation level of {@link #compile(Path, Path)}, the CLI's. */
+    public static final String DEFAULT_OPTIMIZATION = "-O1";
+
+    /** The levels {@link #compile(Path, Path, String)} takes. */
+    private static final List<String> OPTIMIZATIONS = List.of("-O0", "-O1", "-O2", "-O3");
+
     private static final Pattern VERSION = Pattern.compile("clang version (\\d+)\\.");
     /** Output kept from a clang run for error messages; the rest is read and dropped. */
     private static final int OUTPUT_LIMIT = 1 << 20;
@@ -106,12 +112,6 @@ public final class Clang {
     public void compile(Path ll, Path exe) throws ToolchainException {
         compile(ll, exe, DEFAULT_OPTIMIZATION);
     }
-
-    /** The optimisation level of {@link #compile(Path, Path)}, the CLI's. */
-    public static final String DEFAULT_OPTIMIZATION = "-O1";
-
-    /** The levels {@link #compile(Path, Path, String)} takes. */
-    private static final List<String> OPTIMIZATIONS = List.of("-O0", "-O1", "-O2", "-O3");
 
     /**
      * As {@link #compile(Path, Path)}, at optimisation level {@code optimization}

@@ -870,9 +870,10 @@ public final class IrEmitter {
      * first. No fast-math flags, so nothing is reassociated or contracted;
      * {@code %} is C's fmod, as DREM is, computed exactly by the runtime's
      * {@code siyo_rt_fmod} (frem lowers to a call to libm, which is not
-     * linked). The JVM backend compares with DCMPG, which gives 1 when either side is NaN, then branches on the result: so
-     * {@code >} and {@code >=} hold for a NaN operand (unordered-or-greater),
-     * {@code <}, {@code <=} and {@code ==} do not, and {@code !=} does.
+     * linked). The JVM backend compares with DCMPG, which gives 1 when either
+     * side is NaN, then branches on the result: so {@code >} and {@code >=}
+     * hold for a NaN operand (unordered-or-greater), {@code <}, {@code <=}
+     * and {@code ==} do not, and {@code !=} does.
      */
     private Value floating(BoundBinaryOperatorType op, Value left, Value right) {
         String l = coerce(left, Double.class).ref();

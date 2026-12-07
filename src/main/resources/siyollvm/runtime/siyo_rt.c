@@ -3321,8 +3321,33 @@ int32_t siyo_rt_math_ceil(double n) {
 }
 
 /*
- * fmod(x, y), exactly (the result is always representable): musl's
- * src/math/fmod.c (MIT licence), by long division on the significands. The
+ * siyo_rt_fmod below is derived from musl libc, src/math/fmod.c.
+ * See THIRD_PARTY_NOTICES.md. The musl licence (MIT) follows.
+ *
+ * Copyright (c) 2005-2020 Rich Felker, et al.
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+/*
+ * fmod(x, y), exactly (the result is always representable), by long
+ * division on the significands. The
  * result has x's sign; y = ±0, a NaN operand or an infinite x give NaN, an
  * infinite y gives x.
  */
