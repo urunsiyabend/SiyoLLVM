@@ -41,6 +41,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <pre>    index_scan_units &lt;= 3 * K * operations,   K = 64</pre>
  *
+ * <p>and the units per operation must not depend on N: rounded down, at N3 at most
+ * {@link #SLACK} more than at N1 (a linear cost per operation, as without the index, quadruples
+ * from N1 to N3).
+ *
  * <p>Rationale. K = 64 is the checkpoint spacing of the planned UTF-16 offset
  * index (one byte offset kept every K units). With it, one offset lookup walks
  * from the nearest checkpoint at or below the unit: at most K units, plus one
@@ -64,6 +68,8 @@ class IndexScalingNativeTest {
     static final long K = 64;
     /** Allowed index_scan_units per operation at N3, in multiples of K. */
     static final long FACTOR = 3;
+    /** Allowed growth of index_scan_units per operation (rounded down) from N1 to N3, in units. */
+    static final long SLACK = 2;
 
     private static final List<String> WORKLOADS = List.of("char_loop", "for_in_string", "mixed", "substring_loop");
     private static final Pattern OPERATIONS = Pattern.compile("^operations=(\\d+)\\b", Pattern.MULTILINE);
@@ -115,6 +121,10 @@ class IndexScalingNativeTest {
         assertTrue(last.indexScanUnits() <= bound,
                 name + ": index_scan_units(N3=" + last.n() + ") = " + last.indexScanUnits() + " > " + FACTOR
                         + " * " + K + " * operations(" + last.operations() + ") = " + bound + "; " + measures);
+        Measure first = measures.get(0);
+        assertTrue(last.perOperation() <= first.perOperation() + SLACK,
+                name + ": index_scan_units per operation grows with N: " + last.perOperation() + " at N3=" + last.n()
+                        + " > " + first.perOperation() + " at N1=" + first.n() + " + " + SLACK + "; " + measures);
     }
 
     private static Path build(String name, Path source) throws Exception {

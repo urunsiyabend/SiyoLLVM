@@ -451,4 +451,14 @@ void *siyo_rt_gc_block_of(const void *p);
 void siyo_rt_gc_counts(uint64_t *blocks, uint64_t *bytes);
 uint64_t siyo_rt_gc_collections(void);
 
+/*
+ * UTF-16 offset index hooks for tests (RuntimeStringIndexNativeTest); the IR
+ * does not use them. scan_count is index_scan_units so far: the UTF-16 units
+ * walked to turn string indexes into byte offsets, building and extending
+ * the index included. checkpoints is the number of byte offsets the index
+ * holds for s now (units 0, 64, 128, ...), 0 when it holds none.
+ */
+uint64_t siyo_rt_index_scan_count(void);
+int64_t siyo_rt_index_checkpoints(const SiyoStr *s);
+
 #endif

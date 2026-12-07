@@ -384,9 +384,116 @@ static _Bool siyo_rt_units_match(const SiyoStr *s, const SiyoStr *t, _Bool at_en
     return match;
 }
 
-/* UTF-16 units siyo_rt_offset_of has walked over, in all: a deterministic
-   measure of indexing work, printed by SIYO_RT_STATS=1 as index_scan_units. */
+/* UTF-16 units siyo_rt_offset_of has walked over, in all, building and
+   extending the offset index included: a deterministic measure of indexing
+   work, printed by SIYO_RT_STATS=1 as index_scan_units. */
 static uint64_t siyo_rt_index_scan_units;
+
+/* From the sequence starting at byte i, whose first unit is *u, walks to
+   unit target (>= *u): returns the byte offset of the sequence holding
+   target and sets *u to that sequence's first unit. When target is the low
+   half of a pair, *split is set (else left alone) and the pair's start is
+   returned, *u being its high half. Counts the units passed over. */
+static int64_t siyo_rt_walk_units(const unsigned char *b, int64_t i, int64_t *u, int64_t target, _Bool *split) {
+    int64_t v = *u;
+    while (v < target) {
+        int n = siyo_rt_seq_len(b[i]);
+        if (n == 4) {
+            if (v + 1 == target) {
+                *split = 1;
+                break;
+            }
+            v += 2;
+        } else {
+            v += 1;
+        }
+        i += n;
+    }
+    siyo_rt_index_scan_units += (uint64_t)(v - *u);
+    *u = v;
+    return i;
+}
+
+/*
+ * The UTF-16 offset index. Turning a UTF-16 index into a byte offset walks
+ * the WTF-8 bytes; a loop over s[i] would walk O(n) per index, O(n^2) in all.
+ * So for a non-ASCII string of at least K units the index keeps checkpoints:
+ * the byte offset of every K-th unit (0, K, 2K, ...), made only as far as the
+ * furthest unit asked for, each from the one before it. A lookup walks from
+ * the checkpoint at or below its unit: at most K units, plus one when the
+ * checkpoint is the low half of a pair (its offset is then the pair's start,
+ * with a flag). Indexes below K never use the index, so they walk exactly as
+ * they would without it.
+ *
+ * A direct-mapped table of SIYO_RT_INDEX_SLOTS entries, keyed by header
+ * address, each the header's data pointer and byte length (checked on every
+ * hit) and its checkpoints. A string is immutable and its header is never
+ * written, so its checkpoints stay right for as long as the header lives; an
+ * in-place append makes a new header and leaves the old header's bytes as
+ * they were. Two headers over the same bytes, or a substring sharing its
+ * parent's, are separate keys, each with its own unit numbering.
+ *
+ * Memory: the table and the checkpoint arrays are malloc'd, outside the
+ * collector's heap, and hold no heap pointer the collector needs: a key and
+ * its data pointer are only compared with the header being looked up, never
+ * followed. The collector never scans them (they are neither in its heap nor
+ * in .data/.bss: only the pointer to the table is, and that resolves to no
+ * block), so the index never keeps a string alive. That is safe because the
+ * whole index is emptied at the start of every collection
+ * (siyo_rt_index_clear): between two collections no block is freed, so a key
+ * names the same header for as long as it is in the table, and a header
+ * allocated after a collection at a dead one's address can never find the
+ * dead one's entry. A failed malloc just leaves the index without the
+ * entry or the checkpoints, and the lookup walks from what it has.
+ */
+#define SIYO_RT_INDEX_K 64
+#define SIYO_RT_INDEX_SLOTS 64
+
+typedef struct SiyoIndexEntry {
+    const SiyoStr *key; /* compared only, never followed; NULL: empty */
+    const char *data;
+    int64_t len;
+    int64_t count; /* checkpoints known: units 0, K, ..., (count - 1) * K */
+    int64_t cap;
+    uint64_t *at; /* checkpoint c: byte offset << 1, | 1 when unit c * K is a pair's low half */
+} SiyoIndexEntry;
+
+static SiyoIndexEntry *siyo_rt_index_table;
+
+/* Empties the index, freeing every checkpoint array (and the table). */
+static void siyo_rt_index_clear(void) {
+    if (siyo_rt_index_table == NULL) return;
+    for (int32_t k = 0; k < SIYO_RT_INDEX_SLOTS; k++) free(siyo_rt_index_table[k].at);
+    free(siyo_rt_index_table);
+    siyo_rt_index_table = NULL;
+}
+
+/* s's slot, whether or not it holds s's entry; NULL when no table could be made. */
+static SiyoIndexEntry *siyo_rt_index_slot(const SiyoStr *s) {
+    if (siyo_rt_index_table == NULL) {
+        siyo_rt_index_table = calloc(SIYO_RT_INDEX_SLOTS, sizeof(SiyoIndexEntry));
+        if (siyo_rt_index_table == NULL) return NULL;
+    }
+    uint64_t h = ((uint64_t)(uintptr_t)s >> 3) * UINT64_C(0x9E3779B97F4A7C15);
+    return &siyo_rt_index_table[h >> 58];
+}
+
+/* Whether e holds s's checkpoints. */
+static _Bool siyo_rt_index_holds(const SiyoIndexEntry *e, const SiyoStr *s) {
+    return e->key == s && e->data == s->data && e->len == s->len;
+}
+
+/* Makes room in e for checkpoint c (keeping what it holds); whether there is room. */
+static _Bool siyo_rt_index_reserve(SiyoIndexEntry *e, int64_t c) {
+    if (c < e->cap) return 1;
+    int64_t cap = e->cap < 16 ? 16 : e->cap;
+    while (cap <= c) cap *= 2;
+    uint64_t *at = realloc(e->at, (size_t)cap * sizeof(uint64_t));
+    if (at == NULL) return 0;
+    e->at = at;
+    e->cap = cap;
+    return 1;
+}
 
 /* Byte offset of UTF-16 index unit (0..length) in s. When unit falls between
    the halves of a 4-byte sequence, *split is set and that sequence's start
@@ -397,21 +504,40 @@ static int64_t siyo_rt_offset_of(const SiyoStr *s, int64_t unit, _Bool *split) {
     const unsigned char *b = (const unsigned char *)s->data;
     int64_t i = 0;
     int64_t u = 0;
-    while (u < unit) {
-        int n = siyo_rt_seq_len(b[i]);
-        if (n == 4) {
-            if (u + 1 == unit) {
-                *split = 1;
-                break;
-            }
-            u += 2;
-        } else {
-            u += 1;
+    SiyoIndexEntry *e = unit >= SIYO_RT_INDEX_K ? siyo_rt_index_slot(s) : NULL;
+    if (e != NULL) {
+        if (!siyo_rt_index_holds(e, s)) {
+            e->key = NULL;
+            if (!siyo_rt_index_reserve(e, 0)) return siyo_rt_walk_units(b, 0, &u, unit, split);
+            e->key = s;
+            e->data = s->data;
+            e->len = s->len;
+            e->count = 1;
+            e->at[0] = 0;
         }
-        i += n;
+        int64_t c = unit / SIYO_RT_INDEX_K;
+        if (c >= e->count && !siyo_rt_index_reserve(e, c)) c = e->count - 1;
+        while (e->count <= c) {
+            uint64_t last = e->at[e->count - 1];
+            int64_t v = (e->count - 1) * SIYO_RT_INDEX_K - (int64_t)(last & 1);
+            _Bool low = 0;
+            int64_t at = siyo_rt_walk_units(b, (int64_t)(last >> 1), &v, e->count * SIYO_RT_INDEX_K, &low);
+            e->at[e->count++] = ((uint64_t)at << 1) | (uint64_t)low;
+        }
+        i = (int64_t)(e->at[c] >> 1);
+        u = c * SIYO_RT_INDEX_K - (int64_t)(e->at[c] & 1);
     }
-    siyo_rt_index_scan_units += (uint64_t)u;
-    return i;
+    return siyo_rt_walk_units(b, i, &u, unit, split);
+}
+
+uint64_t siyo_rt_index_scan_count(void) {
+    return siyo_rt_index_scan_units;
+}
+
+int64_t siyo_rt_index_checkpoints(const SiyoStr *s) {
+    if (siyo_rt_index_table == NULL) return 0;
+    SiyoIndexEntry *e = siyo_rt_index_slot(s);
+    return e != NULL && siyo_rt_index_holds(e, s) ? e->count : 0;
 }
 
 int32_t siyo_rt_str_len(const SiyoStr *s) {
@@ -1437,6 +1563,10 @@ _Noreturn void siyo_rt_stack_overflow(void) {
  * siyo_rt_str_replace's output units, SiyoBytes in decode_utf8, from_os,
  * to_os, path (normal and os bytes, os copied to a NOSCAN block), read_text,
  * read_file, write, os_env and os_cwd, and io_list_dir's names (C strings).
+ * The UTF-16 offset index (siyo_rt_index_slot, siyo_rt_index_reserve, freed
+ * by siyo_rt_index_clear) is malloc'd too: byte offsets, and header and data
+ * addresses it only compares, never follows. It keeps no string alive, and
+ * the collector empties it before marking, so no entry survives a sweep.
  *
  * A collection runs on allocation once the bytes allocated since the last one
  * reach max(4 MiB, the bytes live after it), and, with SIYO_GC_STRESS=<n>,
@@ -1846,6 +1976,7 @@ static void siyo_gc_sweep(void) {
 __attribute__((noinline))
 static void siyo_gc_collect(void) {
     jmp_buf registers;
+    siyo_rt_index_clear();
     __builtin_unwind_init();
     (void)setjmp(registers);
     siyo_gc_mark_roots(registers, sizeof registers);

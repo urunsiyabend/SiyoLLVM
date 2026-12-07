@@ -1,0 +1,155 @@
+// Indexing non-ASCII strings of 64 UTF-16 units or more, which the native
+// runtime answers from its UTF-16 offset index (a byte offset kept every 64
+// units, see siyo_rt.c): a surrogate pair across unit 64, lone surrogates at
+// and just before units 64 and 128, embedded NULs, begin == end, end ==
+// length, out-of-range indexes and their messages, a substring sharing its
+// parent's bytes, two strings over the same bytes, a string extended in place
+// while an older one is still read, and strings that become garbage while
+// new ones are read. Units print as numbers (ord), never as text.
+
+fn rep(piece: string, count: int) -> string {
+    mut s = ""
+    mut i = 0
+    while i < count {
+        s += piece
+        i += 1
+    }
+    return s
+}
+
+// ord of s[i] for each listed index, and len/ord of substring(s, b, b + w).
+fn probe(name: string, s: string) {
+    imut n = len(s)
+    mut line = name + " len=" + toString(n) + " at:"
+    for i in [0, 62, 63, 64, 65, 66, 126, 127, 128, 129, n - 2, n - 1] {
+        if i >= 0 && i < n {
+            line += " " + toString(ord(s[i]))
+        }
+    }
+    println(line)
+    mut subs = name + " sub:"
+    for b in [62, 63, 64, 65, 127, 128, n - 3, n - 1, n] {
+        for w in [0, 1, 2, 3] {
+            if b >= 0 && b + w <= n {
+                imut t = substring(s, b, b + w)
+                mut units = ""
+                mut k = 0
+                while k < len(t) {
+                    units += "." + toString(ord(t[k]))
+                    k += 1
+                }
+                subs += " " + toString(b) + "+" + toString(w) + "=" + toString(len(t)) + units
+            }
+        }
+    }
+    println(subs)
+}
+
+// A checksum of every unit, read forwards, backwards and with for … in.
+fn checksum(s: string) -> string {
+    imut n = len(s)
+    mut forward = 0
+    mut i = 0
+    while i < n {
+        forward = (forward * 31 + ord(s[i])) % 1000003
+        i += 1
+    }
+    mut backward = 0
+    i = n - 1
+    while i >= 0 {
+        imut t = substring(s, i, i + 1)
+        backward = (backward * 37 + ord(t) + len(t)) % 1000003
+        i -= 1
+    }
+    mut each = 0
+    for c in s {
+        each = (each * 41 + ord(c)) % 1000003
+    }
+    mut wide = 0
+    i = 0
+    while i + 70 <= n {
+        imut t = substring(s, i, i + 70)
+        wide = (wide * 43 + len(t) + ord(t)) % 1000003
+        i += 5
+    }
+    return toString(forward) + "/" + toString(backward) + "/" + toString(each) + "/" + toString(wide)
+}
+
+fn bounds(name: string, s: string) {
+    imut n = len(s)
+    try { println(s[n]) } catch e: string { println(name + ": " + e) }
+    try { println(s[-1]) } catch e: string { println(name + ": " + e) }
+    try { println(substring(s, 0, n + 1)) } catch e: string { println(name + ": " + e) }
+    try { println(substring(s, n + 1, n + 1)) } catch e: string { println(name + ": " + e) }
+    try { println(substring(s, 65, 64)) } catch e: string { println(name + ": " + e) }
+    try { println(substring(s, -1, 70)) } catch e: string { println(name + ": " + e) }
+    println(name + ": empty " + toString(len(substring(s, 64, 64))) + " " + toString(len(substring(s, n, n))))
+    println(name + ": whole " + toString(substring(s, 0, n) == s))
+}
+
+fn main() {
+    imut high = chr(55296)
+    imut low = chr(56320)
+    imut nul = chr(0)
+
+    // Units 63-64 are a pair: unit 64 is its low half.
+    imut straddle = rep("é", 63) + "😀" + rep("é", 70)
+    probe("straddle", straddle)
+    println("straddle " + checksum(straddle))
+    bounds("straddle", straddle)
+
+    // Every checkpoint (64, 128, ...) inside a pair.
+    imut pairs = "x" + rep("😀", 200)
+    probe("pairs", pairs)
+    println("pairs " + checksum(pairs))
+
+    // A lone high surrogate at 64, a lone low one at 128.
+    imut lone = rep("é", 64) + high + "x" + rep("語", 62) + low + rep("é", 40)
+    probe("lone", lone)
+    println("lone " + checksum(lone))
+    // A lone low at 63, a lone high at 127.
+    imut before = rep("語", 63) + low + rep("é", 63) + high + rep("q", 63) + "🎉" + rep("é", 10)
+    probe("before", before)
+    println("before " + checksum(before))
+
+    // Embedded NULs at 0, 63, 64 and 128.
+    imut nuls = nul + rep("é", 62) + nul + nul + rep("ñ", 63) + nul + rep("€", 100)
+    probe("nuls", nuls)
+    println("nuls " + checksum(nuls))
+    bounds("nuls", nuls)
+
+    // A substring sharing its parent's bytes, read through its own indexes.
+    imut parent = rep("é語😀", 150)
+    println("parent " + checksum(parent))
+    imut child = substring(parent, 40, 400)
+    probe("child", child)
+    println("child " + checksum(child))
+    println("parent again " + checksum(parent))
+    bounds("child", child)
+
+    // Two strings over the same bytes.
+    imut same = parent + ""
+    println("same " + checksum(same) + " " + toString(same == parent))
+
+    // A string extended in place while an older one is still read.
+    mut grow = rep("ü€", 100)
+    imut older = grow
+    println("older " + checksum(older))
+    grow += rep("ñ😀", 80)
+    println("grown " + checksum(grow))
+    println("older again " + checksum(older) + " " + toString(len(older)))
+    probe("grown", grow)
+    bounds("older", older)
+
+    // Strings that become garbage while new ones are read: each round's string
+    // puts its pairs at a different phase, so reading a dead string's offsets
+    // would show.
+    mut rounds = 0
+    mut v = 0
+    while v < 60 {
+        imut s = rep("é", v % 7) + rep("語😀", 40) + toString(v)
+        rounds = (rounds * 7 + ord(s[len(s) - 3]) + ord(s[100]) + ord(s[65]) + len(substring(s, 64, 70))) % 1000003
+        v += 1
+    }
+    println("rounds " + toString(rounds))
+}
