@@ -25,7 +25,7 @@ Status legend: `done` (tested, reviewed, pushed, CI green at that head),
 |---|---|---|---|---|---|
 | R1 | Memory reclamation: non-moving mark-sweep collector (spec `docs/superpowers/specs/2026-11-25-memory-reclamation-design.md`) | F5 | done | a984cbc..e231e8e, pushed at f61099c; CI run 45564871470 green; fresh clone green | `docs/evidence/r1-gc/` (RED suite, collector, ledger ×1/×3/×10 against the oracle) |
 | R2 | Typing gaps met by applications: cross-module array element types, struct values via map-field locals | R1 | done | a8d52b1..e89ce49, pushed at 60b785f; CI run 45573214389 green; fresh clone green | `docs/evidence/r2-typing/` (probe matrix, RED log, probes, ledger ×1/×10 against the oracle) |
-| R3 | Scalability: linear non-ASCII UTF-16 indexing (offset index cache); ledger merge sort over distinct keys (plan `docs/superpowers/plans/2026-12-07-r3-scalability.md`; a native `sort` builtin is deferred: the reference's needs lambdas) | R1 | in progress | | `docs/evidence/r3-scalability/` |
+| R3 | Scalability: linear non-ASCII UTF-16 indexing (offset index cache); ledger merge sort over distinct keys (plan `docs/superpowers/plans/2026-12-07-r3-scalability.md`; a native `sort` builtin is deferred: the reference's needs lambdas) | R1 | in progress (publishing) | 89cb29b..<final> | `docs/evidence/r3-scalability/` (RED suite, indexing wall time old vs new, ledger sorting old vs new against the oracle) |
 
 Historical baseline (supervisor acceptance, 2026-11-25, automation evidence `acceptance-20261125/`; not re-measured here):
 the ledger at 313 141 / 939 355 / 3 131 104 input bytes peaked at 28 404 / 81 620 / 268 416 KiB RSS (never-free).
@@ -56,11 +56,11 @@ string and int keys in insertion order, index read/write, `has`, `keys`,
 `for k in m`, `len`, `toString`. Aliasing (two names, one array), struct
 field mutation through a parameter, and initialisation-order tests.
 
-*Planned follow-up (from F1):* on non-ASCII strings, `substring`, `indexOf`
-and other index operations scan the WTF-8 bytes from the start of the string
-on every call, so a per-character loop over long non-ASCII input is quadratic.
-To be addressed (for example with a cached UTF-16 offset index) if the F5
-application needs it.
+*Follow-up (from F1), addressed in R3:* on non-ASCII strings, `substring`,
+`indexOf` and other index operations scanned the WTF-8 bytes from the start
+of the string on every call, so a per-character loop over long non-ASCII
+input was quadratic. R3 adds a cached UTF-16 offset index (see Known
+limitations for what remains).
 
 **F4** — `import "x"` / `import "dir/x"` / `as` aliases resolved like
 `siyoc`; cross-module functions, globals, structs, enums and init order;
@@ -88,7 +88,7 @@ after it; F5's status is in the table above.
   - Collections are stop-the-world pauses.
   - The collector is single-threaded, like the programs it serves.
 - **Not in the subset:** `float`; sum types and `match`; lambdas and closures (so no `sort`, `map`, `filter`,
-  `reduce`, `forEach`; the ledger hand-writes an insertion sort); sets; interfaces, actors, generic functions,
+  `reduce`, `forEach`; the ledger hand-writes a merge sort); sets; interfaces, actors, generic functions,
   `scope`/`spawn`/`send`; `import java` and every other Java interop; most of the std library beyond `std/io`,
   `std/os` and `std/strings` (docs/SUBSET.md, "Rejected").
 - **Typing gaps met by the application** (R2): array elements returned from another module, map keys and
@@ -105,17 +105,23 @@ after it; F5's status is in the table above.
   deviations (e.g. `toUpper`/`toLower` Unicode tables).
 - **Stack overflow cannot be caught:** it ends the program as an uncaught error, on a fixed 16 MiB program
   stack.
-- **Sorting over distinct keys:** there is no `sort` builtin without lambdas, so programs hand-write their
-  sorts. The ledger's insertion sort is quadratic in the number of distinct accounts and categories (not in
-  input rows). That is fine for the dozens to hundreds of keys in its fixtures and slow for tens of
-  thousands of distinct keys. No native sort is provided (R3, optional).
+- **No native sort:** the reference's `sort` builtin takes a lambda, and lambdas are not in the subset, so
+  no `sort` builtin is provided and programs hand-write their sorts. Since R3 the ledger uses a stable
+  bottom-up merge sort over its distinct accounts and categories (O(n log n) comparisons; 80 000 distinct
+  accounts in 1.95 s, where the old insertion sort took 17.66 s at 40 000;
+  `docs/evidence/r3-scalability/sorting/`).
 - **`strings.repeat` allocation:** while R1's RED suite was being written, 200 calls of
   `strings.repeat("x", 10000)` allocated about 69 MB under the never-free runtime. That was a single
   observation and was not analysed. With the collector this garbage is reclaimed, but the allocation volume
   is not yet characterised (R3, optional).
-- **Quadratic non-ASCII index scans:** on strings with non-ASCII characters, `substring`, `indexOf` and
-  other index operations scan from the start of the string, so a per-character loop over long non-ASCII text
-  is quadratic (see the F1 follow-up above; not needed by the ledger's input sizes).
+- **UTF-16 offset index cache limits:** since R3, index operations on a non-ASCII string of at least 64
+  units use a cached index of every 64th unit's byte offset, so a per-character loop is linear
+  (`docs/evidence/r3-scalability/scaling/`). The cache is a 64-slot direct-mapped table keyed by the
+  string's header. It is emptied at every collection, so a loop pays one rebuild up to its current position
+  after each collection (O(1) amortized per operation at the default trigger); under `SIYO_GC_STRESS=1` (a
+  collection on every allocation) indexing is quadratic again. Two long strings whose headers hash to the
+  same slot and are indexed alternately evict each other and rebuild on every operation. In every case an
+  operation walks no more than it did before the index.
 - **Platform:** Linux with glibc, tested on x86_64 with clang 19 (CI ubuntu-24.04 and local 19.1.7); aarch64 and clang 15–18 are intended but untested (the code requires clang ≥ 15 for opaque pointers); no Windows or macOS.
 - **Single-threaded:** programs run on one program thread; no concurrency primitives.
 

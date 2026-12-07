@@ -60,3 +60,15 @@ Wall time is in seconds, one run each. Units/op is `index_scan_units / operation
   is rebuilt up to the current position. Each collection needs at least max(4 MiB, live bytes)
   of allocation since the previous one. Live bytes include the string itself, and every operation
   allocates its result. So the rebuilding costs O(1) amortized per operation, whatever N is.
+
+## Remaining limits of the index cache
+
+- The cache is a 64-slot direct-mapped table keyed by the string's header address.
+- It is emptied at every collection, so a loop pays one rebuild up to its current position after each
+  collection (O(1) amortized per operation at the default trigger, see Large N above).
+- Under `SIYO_GC_STRESS=1` (a collection on every allocation) the cache is emptied before almost every
+  operation, and indexing is quadratic again, as before the index.
+- Two long strings whose headers hash to the same slot, indexed alternately, evict each other, and every
+  operation rebuilds from unit 0.
+- A rebuild walks exactly the units a lookup walked before the index existed, so no case is worse than
+  without it. None of these cases was measured here.

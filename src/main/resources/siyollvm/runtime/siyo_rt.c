@@ -445,6 +445,16 @@ static int64_t siyo_rt_walk_units(const unsigned char *b, int64_t i, int64_t *u,
  * allocated after a collection at a dead one's address can never find the
  * dead one's entry. A failed malloc just leaves the index without the
  * entry or the checkpoints, and the lookup walks from what it has.
+ *
+ * Limits. Every collection empties the index, so a loop over a long string
+ * pays one rebuild up to its current position after each collection (O(1)
+ * amortized per operation, as each collection needs at least 4 MiB of
+ * allocation since the last); under SIYO_GC_STRESS=1 (a collection on every
+ * allocation) indexing is quadratic again. The table is direct-mapped: two
+ * long strings whose headers hash to the same slot, indexed alternately,
+ * evict each other and rebuild from unit 0 on every lookup. A rebuild walks
+ * exactly the units a lookup walked before the index existed, so no case is
+ * worse than without it.
  */
 #define SIYO_RT_INDEX_K 64
 #define SIYO_RT_INDEX_SLOTS 64

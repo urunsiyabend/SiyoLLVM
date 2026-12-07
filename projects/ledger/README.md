@@ -62,8 +62,12 @@ writes the report, `expected.report`.
 
 - Amounts are `long` cents; at most 10 integer digits per amount (FORMAT.md). Sums are not checked for
   overflow; the contract's inputs stay far below it.
-- Sorting is an insertion sort over the distinct account and category names (quadratic in their number, not in
-  the number of rows).
+- Sorting is a stable bottom-up merge sort over the distinct account and category names, hand-written in
+  `src/report.siyo` (the `sort` builtin takes a lambda, which is not in the subset): O(n log n) comparisons
+  for n distinct names. It replaced an insertion sort, quadratic in distinct names, in R3: with 40 000
+  distinct accounts the old sort took 17.66 s and the merge sort 1.17 s, and 80 000 take 1.95 s, every
+  output byte-identical to the Python oracle
+  ([docs/evidence/r3-scalability/sorting/](../../docs/evidence/r3-scalability/sorting/README.md)).
 - `readLines` reads the whole input, and the lines stay live until the run ends, so peak memory still grows
   with the input. Since the R1 collector, growth is about 4.6 bytes of RSS per additional input byte. The
   never-free runtime grew by about 87 bytes per input byte. See Resource use.

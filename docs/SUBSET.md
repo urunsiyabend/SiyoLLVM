@@ -166,10 +166,19 @@ int or long argument of a builtin (`substring(s, a, 2)`, `chr(a)`,
   on it, so building a string by repeated appends costs memory linear in its
   final size (100 000 appends: about 8 MB peak RSS). Other operations each
   allocate their result, which the collector frees once it is dropped.
-  `substring` and the other index-based builtins
-  scan non-ASCII strings from the start on every call (ASCII strings are
-  indexed directly), so a per-character loop over a long non-ASCII string is
-  quadratic. With `SIYO_RT_STATS=1` in the environment, the program writes
+  `substring`, `s[i]` and the other index-based builtins index ASCII
+  strings directly. On a non-ASCII string they turn a UTF-16 index into a
+  byte offset by walking the string: an index below 64 walks from the start;
+  a larger one walks from a cached checkpoint (the byte offset of every 64th
+  unit, built as far as the furthest index asked for), so a per-character
+  loop over a long non-ASCII string is linear. The cache is a 64-slot
+  direct-mapped table keyed by the string's header and is emptied at every
+  collection, so a loop pays one rebuild up to its current position after
+  each collection (O(1) amortized per operation at the default trigger);
+  under `SIYO_GC_STRESS=1` (a collection on every allocation) indexing is
+  quadratic again, and two long strings whose headers share a slot, indexed
+  alternately, rebuild from the start on every operation. No operation walks
+  more than it did before the cache. With `SIYO_RT_STATS=1` in the environment, the program writes
   `siyo-rt: collections=<c> heap_peak_kb=<h> rss_peak_kb=<r> index_scan_units=<u>` to stderr at
   exit, whichever way it exits, as the last stderr line (`collections` is the
   number of collections run, `heap_peak_kb` the peak of the bytes in
@@ -178,7 +187,8 @@ int or long argument of a builtin (`substring(s, a, 2)`, `chr(a)`,
   `/proc/self/status`, else `getrusage`'s `ru_maxrss`, which Linux carries
   over from the parent across `fork` and `execve`; `index_scan_units` is the
   number of UTF-16 units walked, in all, to turn string indexes of non-ASCII
-  strings into byte offsets, a deterministic measure of indexing work).
+  strings into byte offsets, building and extending the cached checkpoints
+  included, a deterministic measure of indexing work).
 - An array's items are one block that
   doubles when full (at least 4; into a new block, the old one left to the
   collector), so `push` is amortised constant time; an
