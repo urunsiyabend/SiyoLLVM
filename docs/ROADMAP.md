@@ -17,7 +17,8 @@ Status legend: `done` (tested, reviewed, pushed, CI green at that head),
 | F3c | Maps (insertion-ordered) | F3a | done | e8b52be..2018ca3, pushed at 552d5ba | `docs/evidence/f3c-maps/`; CI run 42340020516 green at 552d5ba |
 | F4 | User modules; native `std/io`, `std/os`, `std/strings` | F3a–c | done | edafc1a..b0cce71, pushed at 242c7ac | `docs/evidence/f4-modules/`; CI run 42343930723 green at 242c7ac |
 | F5 | `projects/ledger` application + independent oracles | F4 | done | 134bd0d..9f0ecf3, pushed at c317efb | `docs/evidence/f5-ledger/`; CI run 42346474485 green at c317efb; fresh clone gates green (`docs/evidence/milestone/`) |
-| — | float, sum types + match, lambdas, sets, GC | after milestone | planned | | |
+| F6 | `float` (Java `double`): literals, arithmetic, comparison, conversions, `Double.toString`, any/maps/containers, `std/math` exact subset (plan `docs/superpowers/plans/2026-12-07-f6-float.md`) | R3 | in progress | | `docs/evidence/f6-float/` |
+| — | sum types + match, lambdas, sets | after F6 | planned | | |
 
 ## Runtime readiness (goal: `docs/RUNTIME_READINESS_GOAL.md`, renewed 2026-11-25)
 
@@ -143,10 +144,8 @@ See `docs/SUBSET.md`. Updated as features land.
 
 ## Continuity notes
 
-- Status (2026-12-07): R3 published at 4f1c358 (CI 47781244112 green, fresh remote clone green;
-  `docs/evidence/r3-scalability/`). The runtime-readiness slices R1–R3 are complete within the limits listed
-  above. Deferred: a native `sort` builtin (the reference's needs lambdas). Next candidates need an owner
-  priority call: float, sum types + match, lambdas.
+- Status (2026-12-07): R3 published at 4f1c358. F6 `float` in progress: plan
+  `docs/superpowers/plans/2026-12-07-f6-float.md`; ledger `.superpowers/sdd/2026-12-07-f6-float/progress.md`.
 - Local clang 19 is provided in `$SIYOLLVM_CLANG`. `mvn` on this host is a memory-bounded wrapper; run other
   probes through `python3 ~/.hermes/automation/siyollvm/bounded.py -- CMD`.
 - SDD ledgers live in `.superpowers/sdd/<plan>/progress.md` (git-ignored).
