@@ -18,7 +18,8 @@ Status legend: `done` (tested, reviewed, pushed, CI green at that head),
 | F4 | User modules; native `std/io`, `std/os`, `std/strings` | F3a–c | done | edafc1a..b0cce71, pushed at 242c7ac | `docs/evidence/f4-modules/`; CI run 42343930723 green at 242c7ac |
 | F5 | `projects/ledger` application + independent oracles | F4 | done | 134bd0d..9f0ecf3, pushed at c317efb | `docs/evidence/f5-ledger/`; CI run 42346474485 green at c317efb; fresh clone gates green (`docs/evidence/milestone/`) |
 | F6 | `float` (Java `double`): literals, arithmetic, comparison, conversions, `Double.toString`, any/maps/containers, `std/math` exact subset (plan `docs/superpowers/plans/2026-12-07-f6-float.md`) | R3 | done | 4836e7f..c57f7a1, pushed at a990414; CI run 47797391536 green; fresh clone green | `docs/evidence/f6-float/` (probe matrix, RED cases); `FloatOptLevelsNativeTest` (-O0/-O1/-O2) |
-| — | sum types + match, lambdas, sets | after F6 | planned | | |
+| F7 | Sum types and `match` / if-expressions (plan `docs/superpowers/plans/2026-12-07-f7-sum-types-match.md`) | F6 | in progress | | `docs/evidence/f7-sum/` |
+| — | lambdas, sets | after F7 | planned | | |
 
 ## Runtime readiness (goal: `docs/RUNTIME_READINESS_GOAL.md`, renewed 2026-11-25)
 
@@ -155,8 +156,8 @@ See `docs/SUBSET.md`. Updated as features land.
 
 ## Continuity notes
 
-- Status (2026-12-07): F6 `float` published at a990414 (CI 47797391536 green, fresh remote clone green;
-  `docs/evidence/f6-float/`). Remaining planned gaps: sum types + match, lambdas (would enable `sort`), sets.
+- Status (2026-12-07): F6 published. F7 sum types + match in progress: plan
+  `docs/superpowers/plans/2026-12-07-f7-sum-types-match.md`; ledger `.superpowers/sdd/2026-12-07-f7-sum-types-match/progress.md`.
 - Local clang 19 is provided in `$SIYOLLVM_CLANG`. `mvn` on this host is a memory-bounded wrapper; run other
   probes through `python3 ~/.hermes/automation/siyollvm/bounded.py -- CMD`.
 - SDD ledgers live in `.superpowers/sdd/<plan>/progress.md` (git-ignored).
