@@ -187,6 +187,8 @@ class SubsetValidatorTest {
             fn main() { throw #{1} }                                               | sets are
             fn main() { throw [#{1}] }                                             | sets are
             fn main() { error(toString(#{1})) }                                    | sets are
+            fn main() { try { println(1) } catch e: fn(int) -> int { println(1) } } | catch variables of type closure are
+            fn main() { imut x = try { 1 } catch e: fn(int) -> int { 2 } println(x) } | catch variables of type closure are
             """)
     void unsupportedExceptionConstructsAreRejected(String source, String construct) {
         assertRejected(source, construct);
@@ -451,6 +453,7 @@ class SubsetValidatorTest {
     @CsvSource(delimiter = '|', textBlock = """
             struct P { x: int } fn main() { imut p = P { x: 1 } println(len(p)) }     | len() on struct is
             struct P { m: any } fn main() { imut p = P { m: null } p.m = #{1} }      | sets are
+            struct P { f: fn(int) -> int } fn g(p: P) { println(p.f) } fn main() { } | struct fields of type closure are
             """)
     void unsupportedStructConstructsAreRejected(String source, String construct) {
         assertRejected(source, construct);

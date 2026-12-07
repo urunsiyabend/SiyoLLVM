@@ -652,7 +652,9 @@ public final class SubsetValidator {
                 // The binder lets push(xs, 1.5) put a Double into an int[] (the reference runs it).
                 report("push() of a float onto an array not known to hold floats or any values is");
             } else if (function == BuiltinFunctions.POP) {
-                // The binder types pop as the array's tracked element type.
+                // The binder types pop as the array's tracked element type. Now that float arrays
+                // are supported this check appears unreachable (every array element type the
+                // validator accepts is a value type); kept as a guard.
                 requireValueType(call.getClassType(), "values");
             }
             return;

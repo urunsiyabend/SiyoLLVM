@@ -4,11 +4,13 @@
 #undef main
 void siyo_program(void) {}
 int main(int argc, char **argv) {
-    FILE *in = fopen(argv[1], "r");
+    FILE *in = argc >= 2 ? fopen(argv[1], "r") : NULL;
+    if (argc < 2 || !in) { fprintf(stderr, "harness: cannot open input file\n"); return 2; }
     char line[128];
     long total = 0, bad = 0;
     while (fgets(line, sizeof line, in)) {
         char *tab = strchr(line, '\t');
+        if (!tab) { fprintf(stderr, "harness: line without a tab: %s", line); return 2; }
         *tab = 0;
         char *want = tab + 1;
         want[strcspn(want, "\n")] = 0;
