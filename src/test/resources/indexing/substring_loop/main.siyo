@@ -1,0 +1,28 @@
+// Indexing workload: substring(s, i, i + 1) over every UTF-16 index of a
+// non-ASCII string of at least N units (Latin-1, the euro sign and a
+// musical-symbol pair, repeated). Prints the string's length, the number of
+// index operations and a checksum of the units read.
+import "std/os"
+
+fn main() {
+    imut args = os.args()
+    imut arg: string = args[0]
+    imut n = parseInt(arg)
+    imut piece = "ü€ñ𝄞x"
+    mut s = ""
+    while len(s) < n {
+        s += piece
+    }
+    imut units = len(s)
+    mut ops = 0
+    mut check = 0
+    mut i = 0
+    while i < units {
+        imut c = substring(s, i, i + 1)
+        ops += 1
+        check = (check * 37 + ord(c) + len(c)) % 1000003
+        i += 1
+    }
+    println("substring_loop n=" + toString(n) + " units=" + toString(units))
+    println("operations=" + toString(ops) + " check=" + toString(check))
+}

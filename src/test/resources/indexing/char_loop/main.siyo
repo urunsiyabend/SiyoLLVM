@@ -1,0 +1,28 @@
+// Indexing workload: s[i] over every UTF-16 index of a non-ASCII string of
+// at least N units (Latin-1, CJK and an emoji pair, repeated). Prints the
+// string's length, the number of index operations and a checksum of the
+// units read.
+import "std/os"
+
+fn main() {
+    imut args = os.args()
+    imut arg: string = args[0]
+    imut n = parseInt(arg)
+    imut piece = "aé語😀"
+    mut s = ""
+    while len(s) < n {
+        s += piece
+    }
+    imut units = len(s)
+    mut ops = 0
+    mut check = 0
+    mut i = 0
+    while i < units {
+        imut c = s[i]
+        ops += 1
+        check = (check * 31 + ord(c) + len(c)) % 1000003
+        i += 1
+    }
+    println("char_loop n=" + toString(n) + " units=" + toString(units))
+    println("operations=" + toString(ops) + " check=" + toString(check))
+}
