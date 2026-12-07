@@ -134,8 +134,8 @@ See `docs/SUBSET.md`. Updated as features land.
 
 ## Continuity notes
 
-- Status (2026-12-07): F0–F5, R1, R2 accepted. R3 in progress (owner renewal 2026-12-07; Claude Code only,
-  no Hermes supervisor): plan `docs/superpowers/plans/2026-12-07-r3-scalability.md`. Ledger:
+- Status (2026-12-07): R3 Task 1 (counter + RED scaling suite) committed locally at 53a0d4d, not pushed
+  (native gate red until Task 2). Next: R3 Task 2 (UTF-16 offset index). Ledger:
   `.superpowers/sdd/2026-12-07-r3-scalability/progress.md`.
 - Local clang 19 is provided in `$SIYOLLVM_CLANG`. `mvn` on this host is a memory-bounded wrapper; run other
   probes through `python3 ~/.hermes/automation/siyollvm/bounded.py -- CMD`.
