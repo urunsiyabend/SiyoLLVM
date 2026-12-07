@@ -54,7 +54,7 @@ Wall time is in seconds, one run each. Units/op is `index_scan_units / operation
 - **Old runtime.** It walks about `len(s)` units per operation, so each 4x increase in N costs
   about 15 to 16 times the wall time.
 - **New runtime.** It walks about 64 units per operation (two lookups, each about K/2 = 32 on
-  average) at every N, and its wall time grows linearly. At 80000 it is 400 to 600 times faster.
+  average) at every N, and its wall time grows linearly. At 80000 it is 416 to 627 times faster (4.16/0.010 s for substring_loop up to 19.432/0.031 s for mixed).
 - **Large N.** The small rise to 66 units/op at N = 320000 comes from collections. The index is
   emptied at every collection, which can fall during the loop at these sizes (4 MiB trigger), and
   is rebuilt up to the current position. Each collection needs at least max(4 MiB, live bytes)

@@ -33,7 +33,8 @@ Date: 2026-12-07. Host: this machine (Linux 7.0.0, x86_64), clang `$SIYOLLVM_CLA
 
 ## Results
 
-Wall time is time -v's elapsed time (10 ms resolution), one run each.
+Single runs: wall time is time -v's elapsed time (10 ms resolution), one run each. Repeated runs of the new
+executable at 20 000, 40 000 and 80 000 are in `repeat-runs/`.
 
 | K (distinct accounts generated) | input bytes | accounts / categories in report | old wall | new wall | oracle wall | new = oracle | old = oracle | new peak RSS (KiB) |
 |---|---|---|---|---|---|---|---|---|
@@ -56,8 +57,11 @@ have non-ASCII names and 6 769 contain a supplementary character.
   a scratch copy with the new sources reproduced every committed `expected.*` byte for byte.
 - **Old.** Each doubling of K costs about 4× the wall time from 5 000 on (0.22 → 4.07 → 17.66 s), the
   insertion sort's quadratic number of comparisons.
-- **New.** Wall time grows far more slowly (×3.2 from 20 000 to 40 000, ×1.7 from 40 000 to 80 000;
-  single runs), and at 20 000 and 40 000 it is 11× and 15×
-  faster than the old sort. The remaining time is parsing, aggregation and the report, which both
-  versions share; `collections`, `heap_peak_kb` and `index_scan_units` are the same for both up to a few
-  KiB of heap (the merge sort's second buffer).
+- **New.** Wall time grows far more slowly. Three repeated runs each (`repeat-runs/`) give x2.3 from
+  20 000 to 40 000 (0.37 to 0.85 s) and x2.26 from 40 000 to 80 000 (to 1.92 s); the single runs in the
+  table above (x3.2 and x1.7) were noise. The work counters double exactly per doubling
+  (`index_scan_units` x2.01) and `collections` stay flat (31, 32, 33). At 20 000 and 40 000 the new
+  sort is 11x and 15x faster than the old one (single runs). The remaining time is parsing, aggregation
+  and the report, which both versions share; `collections` and `index_scan_units` are the same for both,
+  and `heap_peak_kb` differs by up to 225 KiB (at 5 000: 7 677 old, 7 902 new; at most 1 KiB from 20 000
+  on), the merge sort's second buffer.

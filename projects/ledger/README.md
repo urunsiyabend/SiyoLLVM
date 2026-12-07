@@ -65,7 +65,7 @@ writes the report, `expected.report`.
 - Sorting is a stable bottom-up merge sort over the distinct account and category names, hand-written in
   `src/report.siyo` (the `sort` builtin takes a lambda, which is not in the subset): O(n log n) comparisons
   for n distinct names. It replaced an insertion sort, quadratic in distinct names, in R3: with 40 000
-  distinct accounts the old sort took 17.66 s and the merge sort 1.17 s, and 80 000 take 1.95 s, every
+  distinct accounts the old sort took 17.66 s and the merge sort 1.17 s (about 0.85 s on repeated runs), and 80 000 take 1.95 s (1.92 s repeated), every
   output byte-identical to the Python oracle
   ([docs/evidence/r3-scalability/sorting/](../../docs/evidence/r3-scalability/sorting/README.md)).
 - `readLines` reads the whole input, and the lines stay live until the run ends, so peak memory still grows
